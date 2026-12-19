@@ -30,6 +30,7 @@ gal["pool"]=["fa-2","fa-1","fa-11","fa-5","fa-0"]
 gal["hotel"]=["fa-0","fa-3","fa-7","fa-6","fa-9","fa-8"]
 gal["cafe"]=["ba-6","ba-7","ba-8","ba-9","ba-10","ba-4","ba-5"]
 
+SCROLLJS="<script>try{history.scrollRestoration='manual'}catch(e){}(function(){var h=!!location.hash,t=false,s=Date.now();function top(){if(!h&&!t&&Date.now()-s<6000&&window.scrollY>0)window.scrollTo({top:0,behavior:'instant'})}['wheel','touchstart','keydown','mousedown'].forEach(function(e){addEventListener(e,function(){t=true},{passive:true,once:true})});addEventListener('scroll',top,{passive:true});addEventListener('pageshow',top);addEventListener('load',function(){top();setTimeout(top,300);setTimeout(top,1200)})})()</script>"
 import os as _os
 _IMG=_os.path.join(OUT,"assets","img")
 def _have(prefix):
@@ -58,6 +59,7 @@ WHY_HTML="".join(_card(*c) for c in WHYCARDS)+'<div class="card card--wide incl"
 HTML=f'''<!DOCTYPE html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{SCROLLJS}
 <title>Отель «Кавказ» в Архызе — номера с завтраком и подогреваемым бассейном</title>
 <meta name="description" content="Отель «Кавказ» в центре посёлка Архыз: 32 номера, завтрак и открытый бассейн с подогревом 36 °C включены в стоимость. Онлайн-бронирование, погода на ваши даты, всё о курорте зимой 2026/27.">
 <meta name="robots" content="noindex,nofollow"><!-- PREVIEW: удалить эту строку при запуске на боевом домене -->
@@ -66,7 +68,7 @@ HTML=f'''<!DOCTYPE html>
 <meta property="og:image" content="assets/img/hero-poster.jpg"><meta property="og:locale" content="ru_RU">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Manrope-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=4">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"Hotel","name":"Отель «Кавказ»","image":"assets/img/hero-poster.jpg","telephone":"+7 928-922-84-44","email":"89289228444@mail.ru","address":{"@type":"PostalAddress","streetAddress":"улица Хубиева, 3А","addressLocality":"село Архыз","addressRegion":"Карачаево-Черкесская Республика","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":43.3344784,"longitude":41.1653976},"checkinTime":"14:00","checkoutTime":"12:00","numberOfRooms":32,"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Открытый бассейн с подогревом","value":True},{"@type":"LocationFeatureSpecification","name":"Завтрак включён","value":True},{"@type":"LocationFeatureSpecification","name":"Бесплатная парковка","value":True},{"@type":"LocationFeatureSpecification","name":"Wi-Fi","value":True}]},ensure_ascii=False)}</script>
 </head><body>
 <header class="top" id="top"><div class="wrap top__in">
@@ -160,7 +162,7 @@ HTML=f'''<!DOCTYPE html>
 <div class="cookie" id="cookie" hidden><p>Мы используем файлы cookie и сервис Яндекс Метрика, чтобы сайт работал лучше. Продолжая пользоваться сайтом, вы соглашаетесь с <a href="privacy.html">политикой обработки данных</a>.</p><div><button class="btn btn--sm" id="cookieOk">Принять</button> <button class="btn btn--sm btn--ghost" id="cookieNo">Только необходимые</button></div></div>
 <div class="lb" id="lb" hidden><button class="lb__x" aria-label="Закрыть">×</button><button class="lb__n lb__p" aria-label="Назад">‹</button><img id="lbImg" alt=""><button class="lb__n lb__f" aria-label="Вперёд">›</button><span id="lbCnt"></span></div>
 <script>window.SITE={json.dumps(dict(gal=gal,hotelLat=43.3344784,hotelLon=41.1653976),ensure_ascii=False)};</script>
-<script src="assets/config.js"></script><script src="assets/app.js"></script>
+<script src="assets/config.js?v=4"></script><script src="assets/app.js?v=4"></script>
 </body></html>'''
 open(f"{OUT}/index.html","w",encoding="utf-8").write(HTML)
 print(len(HTML))

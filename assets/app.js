@@ -63,38 +63,33 @@ cal.addEventListener('click',e=>{const t=e.target;
  if(!st.a||st.b||d<=st.a){st={a:d,b:null};render()}
  else{st.b=d;inp.value=fmt(st.a)+' — '+fmt(st.b)+' · '+nights()+' '+plural(nights(),'ночь','ночи','ночей');render();setTimeout(closeCal,180);goal('dates_selected');weather();hint()}});
 window.addEventListener('resize',()=>{if(!cal.hidden)render()});
-/* ---- погода ---- */
-const WMO={0:['☀️','ясно'],1:['🌤','малооблачно'],2:['⛅','облачно с прояснениями'],3:['☁️','пасмурно'],45:['🌫','туман'],48:['🌫','туман'],51:['🌨','морось'],53:['🌨','морось'],55:['🌨','морось'],56:['🌨','ледяная морось'],57:['🌨','ледяная морось'],61:['🌧','дождь'],63:['🌧','дождь'],65:['🌧','сильный дождь'],66:['🌧','ледяной дождь'],67:['🌧','ледяной дождь'],71:['🌨','небольшой снег'],73:['❄️','снег'],75:['❄️','сильный снег'],77:['❄️','снежные зёрна'],80:['🌦','ливни'],81:['🌦','ливни'],82:['🌧','сильные ливни'],85:['🌨','снегопад'],86:['❄️','сильный снегопад'],95:['⛈','гроза'],96:['⛈','гроза'],99:['⛈','гроза']};
-const YA={'clear':0,'partly-cloudy':2,'cloudy':2,'overcast':3,'light-rain':61,'rain':63,'heavy-rain':65,'showers':80,'wet-snow':71,'light-snow':71,'snow':73,'snow-showers':85,'hail':96,'thunderstorm':95,'thunderstorm-with-rain':95,'thunderstorm-with-hail':96,'drizzle':51};
+/* ---- погода: MET Norway (прогноз до ~9 дней) + климатическая норма (NASA POWER) ---- */
+const EM=s=>{s=s.replace(/_(day|night|polartwilight)$/,'');if(/thunder/.test(s))return['⛈','гроза'];if(/snow/.test(s))return['❄️','снег'];if(/sleet/.test(s))return['🌨','мокрый снег'];if(/rain/.test(s))return[/heavy/.test(s)?'🌧':'🌦','дождь'];if(/fog/.test(s))return['🌫','туман'];if(s==='clearsky')return['☀️','ясно'];if(s==='fair')return['🌤','малооблачно'];if(s==='partlycloudy')return['⛅','переменная облачность'];if(s==='cloudy')return['☁️','пасмурно'];return['·','']};
 const sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(Math.round(n))+'°';
-const W=$('#weather'); let wTok=0;
+const W=$('#weather'); let wTok=0,climate=null,met=null;
 function hideWeather(){W.hidden=true;W.innerHTML='';wTok++}
 const YLINK=`https://yandex.ru/pogoda/?lat=${S.hotelLat}&lon=${S.hotelLon}`;
+async function getMet(){ if(met)return met;
+ const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${S.hotelLat}&lon=${S.hotelLon}&altitude=1300`);
+ const j=await r.json(),days={};
+ j.properties.timeseries.forEach(t=>{const d=new Date(new Date(t.time).getTime()+3*36e5);const k=d.toISOString().slice(0,10),h=d.getUTCHours();
+  const blk=t.data.next_1_hours||t.data.next_6_hours;const o=days[k]=days[k]||{t:[],sym:[],sn:0};o.t.push(t.data.instant.details.air_temperature);
+  if(blk){const s=blk.summary.symbol_code;if(h>=8&&h<=19)o.sym.push(s);if(/snow/.test(s))o.sn+=blk.details.precipitation_amount||0}});
+ met={};Object.keys(days).forEach(k=>{const o=days[k];if(o.t.length<4)return;const f={};o.sym.forEach(s=>{s=s.replace(/_(day|night|polartwilight)$/,'');f[s]=(f[s]||0)+1});
+  const top=Object.keys(f).sort((a,b)=>f[b]-f[a])[0]||'cloudy';met[k]={hi:Math.max(...o.t),lo:Math.min(...o.t),sym:top,sn:o.sn}});
+ return met }
+async function getClimate(){ if(!climate)climate=await (await fetch('assets/climate.json')).json();return climate }
 async function weather(){ if(!st.a||!st.b)return; const tok=++wTok;
- const a=st.a,days=Math.min(8,nights()+1),end=addD(a,days-1),horizon=addD(today,15);
+ const a=st.a,days=Math.min(8,nights()+1);
  W.hidden=false; W.innerHTML='<h4>Погода в Архызе…</h4>';
- try{ let rows=[],note='',src='Open-Meteo';
-  if(C.yandexWeatherProxy&&end<=addD(today,9)){ // прогноз Яндекс Погоды через ваш прокси
-   const r=await (await fetch(`${C.yandexWeatherProxy}?lat=${S.hotelLat}&lon=${S.hotelLon}`)).json();
-   rows=(r.forecasts||[]).filter(f=>f.date>=iso(a)&&f.date<=iso(end)).map(f=>{const d=f.parts&&f.parts.day||{},n=f.parts&&f.parts.night||{};return {t:f.date,c:YA[d.condition]??3,hi:d.temp_max??d.temp_avg,lo:n.temp_min??n.temp_avg,sn:0}});
-   if(rows.length){src='Яндекс Погода';note='Прогноз на ваши даты.'}
-  }
-  if(!rows.length){
-   const q=`latitude=${S.hotelLat}&longitude=${S.hotelLon}&elevation=1300&timezone=Europe%2FMoscow&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum`;
-   if(end<=horizon){ const r=await (await fetch(`https://api.open-meteo.com/v1/forecast?${q}&start_date=${iso(a)}&end_date=${iso(end)}`)).json();
-    rows=r.daily.time.map((t,i)=>({t,c:r.daily.weather_code[i],hi:r.daily.temperature_2m_max[i],lo:r.daily.temperature_2m_min[i],sn:r.daily.snowfall_sum[i]}));
-    note='Прогноз на ваши даты.';
-   } else { const ys=[1,2,3,4,5].map(k=>now.getFullYear()-k),acc={};
-    await Promise.all(ys.map(async y=>{const s=new Date(a);s.setFullYear(y);const e=new Date(end);e.setFullYear(y);
-     const r=await (await fetch(`https://archive-api.open-meteo.com/v1/archive?${q}&start_date=${iso(s)}&end_date=${iso(e)}`)).json();
-     r.daily.time.forEach((t,i)=>{(acc[i]=acc[i]||[]).push({c:r.daily.weather_code[i],hi:r.daily.temperature_2m_max[i],lo:r.daily.temperature_2m_min[i],sn:r.daily.snowfall_sum[i]})})}));
-    rows=Object.keys(acc).map(i=>{const x=acc[i],m=k=>x.reduce((s,v)=>s+(v[k]||0),0)/x.length;
-     const cs=x.map(v=>v.c).sort((p,q)=>x.filter(z=>z.c===p).length-x.filter(z=>z.c===q).length).pop();return {t:iso(addD(a,+i)),c:cs,hi:m('hi'),lo:m('lo'),sn:m('sn')}});
-    note='Точный прогноз доступен за 16 дней до даты. Пока показываем типичную погоду на эти даты по данным последних 5 лет.';}
-  }
+ try{ const [m,cl]=await Promise.all([getMet().catch(()=>({})),getClimate()]);
+  const rows=[];let est=false;
+  for(let i=0;i<days;i++){const d=addD(a,i),k=iso(d);
+   if(m[k]) rows.push({t:k,hi:m[k].hi,lo:m[k].lo,e:EM(m[k].sym),sn:m[k].sn,est:false});
+   else{const c=cl[k.slice(5)];est=true;rows.push({t:k,hi:c[0],lo:c[1],e:['🌡','обычно'],sn:0,est:true})}}
   if(tok!==wTok)return;
-  const label=src==='Яндекс Погода'?'<b>Яндекс Погода</b> Данные взяты с сайта Яндекс Погоды':`<b>Источник</b> ${src}`;
-  W.innerHTML=`<h4>Погода в Архызе: ${fmt(a)} — ${fmt(st.b)}</h4><div class="days">${rows.map(x=>{const w=WMO[x.c]||['·',''];return `<div class="d"><b>${fmt(D(x.t))}</b><i title="${w[1]}">${w[0]}</i><span>${sg(x.hi)} / ${sg(x.lo)}</span>${x.sn>0.4?`<span><br>снег ${Math.round(x.sn)} см</span>`:''}</div>`}).join('')}</div><p>${note}</p><div class="src">${label}${src==='Яндекс Погода'?'':` · <a href="${YLINK}" target="_blank" rel="noopener">Смотреть в Яндекс Погоде</a>`}</div>`;
+  const note=est?'Дни со знаком ≈ — обычная температура для этих дат по многолетним данным; точный прогноз появляется за 9 дней.':'Прогноз на ваши даты.';
+  W.innerHTML=`<h4>Погода в Архызе: ${fmt(a)} — ${fmt(st.b)}</h4><div class="days">${rows.map(x=>`<div class="d"><b>${fmt(D(x.t))}</b><i title="${x.e[1]}">${x.e[0]}</i><span>${x.est?'≈ ':''}${sg(x.hi)} / ${sg(x.lo)}</span>${x.sn>0.4?`<span><br>снег ${Math.round(x.sn)} см</span>`:''}</div>`).join('')}</div><p>${note}</p><div class="src"><b>Источник</b> Норвежский метеоинститут MET Norway, NASA POWER · <a href="${YLINK}" target="_blank" rel="noopener">Смотреть в Яндекс Погоде</a></div>`;
   goal('weather_shown');
  }catch(e){ if(tok===wTok) W.innerHTML=`<h4>Погода в Архызе</h4><div class="src"><b>Яндекс Погода</b> <a href="${YLINK}" target="_blank" rel="noopener">Открыть прогноз на сайте Яндекс Погоды</a></div>`; } }
 /* ---- TravelLine: грузим при подходе к блоку, без автопрокрутки ---- */
