@@ -30,6 +30,31 @@ gal["pool"]=["fa-2","fa-1","fa-11","fa-5","fa-0"]
 gal["hotel"]=["fa-0","fa-3","fa-7","fa-6","fa-9","fa-8"]
 gal["cafe"]=["ba-6","ba-7","ba-8","ba-9","ba-10","ba-4","ba-5"]
 
+import os as _os
+_IMG=_os.path.join(OUT,"assets","img")
+def _have(prefix):
+    out=[];n=0
+    while _os.path.exists(f"{_IMG}/{prefix}-{n}.webp"): out.append(f"{prefix}-{n}");n+=1
+    return out
+WHYCARDS=[
+ ("♨","Бассейн с подогревом","Открытый, круглогодичный, 13×7 м. Зимой вода 36 °C: после лыж или прогулки — прямо в горы под небо.","why-pool",["fa-2","fa-1","fa-11","fa-5","fa-0","fa-3"]),
+ ("☕","Завтраки каждое утро","Комплексные завтраки с 07:30 до 10:00 в панорамном кафе на верхнем этаже с видом на хребет.","why-food",["ba-6","ba-4","ba-9","ba-7","ba-8","ba-10"]),
+ ("⌂","В центре Архыза","Магазины, рынок, кафе, тропы к озёрам и река рядом. До канатных дорог Романтика — около 15 минут на машине.","why-center",["fa-7","ba-0","fa-10","ba-1","ba-3","fa-4"]),
+ ("⛷","Для лыжников","Сушилка для горнолыжного снаряжения и обуви: утром всё сухое и тёплое.","why-ski",_have("dryer")),
+ ("🍳","Кухня самообслуживания","Кухня для гостей, оборудована для самостоятельного приготовления еды: холодильник, микроволновка, столы.","why-kitchen",_have("kitchen")),
+ ("P","Парковка бесплатно","На территории отеля, под видеонаблюдением. Бронировать место заранее не нужно.","why-park",["fa-9","fa-6","fa-0"]),
+]
+def _card(ic,title,text,key,imgs):
+    strip=""
+    if imgs:
+        strip='<div class="strip">'+"".join(f'<img src="assets/img/{i}.webp" alt="{H(title)}, фото {n+1}" loading="lazy" data-lb="{key}" data-i="{n}">' for n,i in enumerate(imgs[:3]))+"</div>"
+    cls="card card--ph"+("" if imgs else " card--nophoto")
+    return f'<div class="{cls}"><div class="card__txt"><i class="ic">{ic}</i><h3>{H(title)}</h3><p>{H(text)}</p></div>{strip}</div>'
+for _c in WHYCARDS:
+    gal[_c[3]]=_c[4]
+_inc=["Завтрак с 07:30 до 10:00","Подогреваемый бассейн","Сушилка для лыжного снаряжения","Кухня самообслуживания","Мангальная зона","Парковка с видеонаблюдением","Wi-Fi"]
+WHY_HTML="".join(_card(*c) for c in WHYCARDS)+'<div class="card card--wide incl"><h3>Всё включено в стоимость проживания</h3><p>Завтрак, бассейн, сушилка и кухня входят в стоимость проживания.</p><ul class="incl__list">'+"".join(f"<li>{H(x)}</li>" for x in _inc)+"</ul></div>"
+
 HTML=f'''<!DOCTYPE html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -55,21 +80,14 @@ HTML=f'''<!DOCTYPE html>
 <div class="wrap hero__in"><p class="eyebrow">Архыз · Карачаево-Черкесия</p>
 <h1>Тёплый отель в центре Архыза</h1>
 <p class="lead">Бассейн с подогревом под открытым небом, завтрак и вид на горы — всё включено в стоимость номера.</p>
-<form class="search" id="search" autocomplete="off"><label>Заезд<input type="date" id="dIn" required></label><label>Выезд<input type="date" id="dOut" required></label>
-<label>Гостей<select id="adults"><option>1</option><option selected>2</option><option>3</option></select></label>
+<form class="search" id="search" autocomplete="off"><div class="field range"><label for="range">Заезд — выезд</label><input type="text" id="range" readonly placeholder="Выберите даты" autocomplete="off" aria-haspopup="dialog" aria-expanded="false"><div class="cal" id="cal" role="dialog" aria-label="Выбор дат" hidden></div></div>
+<div class="field"><label for="adults">Гостей</label><select id="adults"><option>1</option><option selected>2</option><option>3</option></select></div>
 <button class="btn btn--lg" type="submit" data-goal="search_submit">Найти номер</button></form>
 <div class="weather" id="weather" hidden aria-live="polite"></div>
-<ul class="facts"><li><b>32</b> номера</li><li><b>36 °C</b> бассейн зимой</li><li><b>08:00–10:00</b> завтрак</li><li><b>Бесплатная</b> парковка</li></ul></div></section>
+<ul class="facts"><li><b>32</b> номера</li><li><b>36 °C</b> бассейн зимой</li><li><b>07:30–10:00</b> завтрак</li><li><b>Бесплатная</b> парковка</li></ul></div></section>
 
 <section class="sec" id="why"><div class="wrap"><h2>Почему гости возвращаются</h2>
-<div class="grid3">
-<div class="card"><i class="ic">♨</i><h3>Бассейн с подогревом</h3><p>Открытый, круглогодичный, 13×7 м. Зимой вода 36 °C: после лыж или прогулки — прямо в горы под небо. Входит в стоимость.</p></div>
-<div class="card"><i class="ic">☕</i><h3>Завтраки включены</h3><p>Комплексные завтраки с 08:00 до 10:00 в панорамном кафе на верхнем этаже с видом на хребет.</p></div>
-<div class="card"><i class="ic">⌂</i><h3>В центре Архыза</h3><p>Магазины, рынок, кафе, тропы к озёрам и река рядом. До канатных дорог Романтика — около 15 минут на машине.</p></div>
-<div class="card"><i class="ic">⛷</i><h3>Для лыжников</h3><p>Сушилка для горнолыжного снаряжения и обуви. Общая кухня и мангальная зона — готовьте сами.</p></div>
-<div class="card"><i class="ic">P</i><h3>Парковка бесплатно</h3><p>На территории отеля, под видеонаблюдением. Бронировать место заранее не нужно.</p></div>
-<div class="card"><i class="ic">✓</i><h3>Всё включено в цену</h3><p>Завтрак, бассейн, сушилка и кухня входят в стоимость проживания, за вход в бассейн отдельно платить не нужно.</p></div>
-</div></div></section>
+<div class="grid2">{WHY_HTML}</div></div></section>
 
 <section class="sec sec--tint" id="rooms"><div class="wrap"><div class="head"><h2>Номера</h2><p>Все номера — для 2–3 гостей. Цены на выбранные даты показывает онлайн-бронирование, без звонков и ожидания.</p></div>
 <div class="rooms">{"".join(room_html(r) for r in ROOMS)}</div>
@@ -82,22 +100,37 @@ HTML=f'''<!DOCTYPE html>
 <div class="mosaic" data-gal="pool"><img src="assets/img/fa-2.webp" alt="Бассейн отеля Кавказ вечером" loading="lazy" data-lb="pool" data-i="0"><img src="assets/img/fa-1.webp" alt="Отель Кавказ вечером" loading="lazy" data-lb="pool" data-i="1"><img src="assets/img/fa-11.webp" alt="Бассейн сверху" loading="lazy" data-lb="pool" data-i="2"></div></div></section>
 
 <section class="sec sec--tint" id="food"><div class="wrap split split--rev"><div class="mosaic mosaic--2" data-gal="cafe"><img src="assets/img/ba-6.webp" alt="Панорамное кафе отеля" loading="lazy" data-lb="cafe" data-i="0"><img src="assets/img/ba-9.webp" alt="Зал завтраков" loading="lazy" data-lb="cafe" data-i="3"></div>
-<div class="split__txt"><h2>Завтраки с видом на горы</h2><p>Комплексные завтраки каждое утро с 08:00 до 10:00 — каши, омлет или яичница, сосиски, свежие овощи, сырники или запеканка, кофе и чай. Гости отдельно хвалят их в отзывах.</p>
+<div class="split__txt"><h2>Завтраки с видом на горы</h2><p>Комплексные завтраки каждое утро с 07:30 до 10:00 — каши, омлет или яичница, сосиски, свежие овощи, сырники или запеканка, кофе и чай. Гости отдельно хвалят их в отзывах.</p>
 <p>Зал на верхнем этаже с панорамными окнами. Для самостоятельной готовки есть кухня общего пользования и мангальная зона.</p></div></div></section>
 
-<section class="sec" id="resort"><div class="wrap"><div class="head"><h2>Архыз зимой 2026/27</h2><p>Коротко о курорте на 19 декабря 2026. Цены и расписание меняются — проверяйте на сайте курорта.</p></div>
+
+
+<section class="sec" id="booking"><div class="wrap"><div class="head"><h2>Онлайн-бронирование</h2><p>Актуальные цены и наличие номеров — напрямую от отеля, без комиссий агрегаторов.</p></div>
+<div class="bk-hint" id="bkHint" hidden></div>
+<div id="tl-booking-form"></div>
+<p class="small center">Не загружается форма? <a href="https://arkhyz-kavkaz.ru/booking/" target="_blank" rel="noopener" id="bookFallback">Откройте бронирование на странице отеля</a> или напишите нам в мессенджер.</p></div></section>
+<section class="sec sec--tint" id="resort"><div class="wrap"><div class="head"><h2>Архыз зимой 2026/27</h2><p>Коротко о курорте на 19 декабря 2026. Цены и расписание меняются — проверяйте на сайте курорта.</p></div>
 <div class="grid3">
 <div class="card"><h3>Катание</h3><p>9 канатных дорог, до 27 км трасс, пологие трассы для новичков и красные склоны для опытных. Сезон открылся 14 ноября, трассы запускают поэтапно. Вечернее катание — до 21:30.</p></div>
 <div class="card"><h3>Ски-пасс</h3><table class="tbl"><tr><td>День, 4–24 дек.</td><td>2 800 ₽</td></tr><tr><td>Ребёнок 6–13 лет</td><td>1 700 ₽</td></tr><tr><td>3 дня подряд</td><td>7 950 ₽</td></tr><tr><td>Сезонный взрослый</td><td>55 000 ₽</td></tr></table><p class="small">С 25 декабря — новогодние цены. Дети до 5 лет — 1 ₽. <a href="https://tickets.resort-a.com/" target="_blank" rel="noopener">Купить на сайте курорта</a></p></div>
 <div class="card"><h3>Погода</h3><p>Зимой в Архызе мягко: днём обычно −5…−8 °C, ночью в посёлке −7…−12 °C. В феврале больше всего снега. Введите даты — покажем прогноз для вашей поездки.</p><a class="btn btn--ghost" href="#top" data-goal="weather_link">Выбрать даты</a></div>
 </div>
-<h3 class="sub">Что посмотреть, кроме лыж</h3>
-<div class="grid4"><div class="mini"><b>Лик Христа</b><span>526 ступеней к наскальному изображению над долиной</span></div><div class="mini"><b>Нижне-Архызское городище</b><span>Аланские храмы X века, ~35 км</span></div><div class="mini"><b>Обсерватория РАН</b><span>Один из крупнейших телескопов России, 2 100 м</span></div><div class="mini"><b>Софийские водопады</b><span>Зимой замерзают, поездка на снегоходах</span></div></div>
+<h3 class="sub">Развлечения зимой, кроме лыж</h3>
+<div class="grid4 ent">
+<div class="mini"><i>🏔</i><b>Снегоходы</b><span>Маршруты с инструктором к панорамам хребта и Софийским водопадам. Прошлой зимой — от 5 000 ₽, к водопадам около 10 000 ₽.</span></div>
+<div class="mini"><i>🛞</i><b>Квадроциклы и багги</b><span>Экскурсии по долине Большого Зеленчука и к озёрам. Зимой зависят от снега, график и цены уточняйте у организаторов.</span></div>
+<div class="mini"><i>🚙</i><b>Джиппинг</b><span>Поездки на внедорожниках к Софийским озёрам и водопадам, примерно 15 км от посёлка.</span></div>
+<div class="mini"><i>🐎</i><b>Верховые прогулки</b><span>Лошади и конные маршруты рядом с посёлком, подходят и для детей.</span></div>
+<div class="mini"><i>🚠</i><b>Гондола и качели</b><span>Высокогорные качели на верхних станциях «Млечного пути» и «Лунного экспресса»; зимой на гондолах продают прогулочные билеты без лыж.</span></div>
+<div class="mini"><i>🦙</i><b>Парк альпак «Альпачино»</b><span>Возле верхней станции канатной дороги «Спутник». Прошлой зимой билет 2 350 ₽ взрослым, 1 750 ₽ детям.</span></div>
+<div class="mini"><i>🛷</i><b>Тюбинг и каток</b><span>Тюбинг около 500 ₽ за спуск, открытый каток в Романтике.</span></div>
+<div class="mini"><i>🗺</i><b>Экскурсии</b><span>Лик Христа (526 ступеней), Нижне-Архызское городище X века, обсерватория РАН на высоте 2 100 м.</span></div>
+</div>
+<p class="small">Цены ориентировочные, по данным прошлого сезона; организаторы могут менять расписание. Администратор отеля подскажет по телефону +7 928 922-84-44.</p>
 <h3 class="sub">Как добраться</h3>
 <p>От аэропорта Минеральных Вод — 210–220 км, около 3,5 часа на такси или 4,5 часа на автобусе. Из Москвы ходит поезд №169/170 «Архыз» до Минвод, а пассажирам поезда с 7 декабря 2026 по 28 марта 2027 доступна скидка 7% на ски-пасс. На машине — через Черкесск и Зеленчукскую, нужна зимняя резина. Поможем заказать трансфер — напишите нам.</p>
-<p class="small">Источники: <a href="https://tickets.resort-a.com/" target="_blank" rel="noopener">tickets.resort-a.com</a>, <a href="https://kurortmax.ru/news/arkhyz-2026-2027-gid-po-kurortu-ski-passy-oteli-i-tseny/" target="_blank" rel="noopener">Kurortmax</a> (обновлено 09.12.2026).</p></div></section>
-
-<section class="sec sec--tint" id="reviews"><div class="wrap"><div class="head"><h2>Что пишут гости</h2><p>Отзывы с открытых площадок. Оригиналы можно прочитать по ссылкам.</p></div>
+<p class="small">Источники: <a href="https://experience.tripster.ru/experience/131917/" target="_blank" rel="noopener">Tripster</a>, <a href="https://www.onetwotrip.com/ru/blog/guides/russian-federation/otdyh-ne-za-gorami-chem-zanyatsya-zimoj-v-arhyze/" target="_blank" rel="noopener">OneTwoTrip</a>, <a href="https://tickets.resort-a.com/" target="_blank" rel="noopener">tickets.resort-a.com</a>, <a href="https://kurortmax.ru/news/arkhyz-2026-2027-gid-po-kurortu-ski-passy-oteli-i-tseny/" target="_blank" rel="noopener">Kurortmax</a> (обновлено 09.12.2026).</p></div></section>
+<section class="sec" id="reviews"><div class="wrap"><div class="head"><h2>Что пишут гости</h2><p>Отзывы с открытых площадок. Оригиналы можно прочитать по ссылкам.</p></div>
 <div class="grid3 rev">
 <blockquote><p>«Понравилось всё! Вежливый персонал, вкусные завтраки, отличный бассейн. В комнате есть всё необходимое для проживания: полотенце, халаты, фен, гель, шампунь, щётки. Всем советую, и сама ещё приеду!»</p><cite>Виктория, октябрь 2026 · <a href="https://101hotels.com/opinions/hotel/arkhyz/hotel_kavkaz.html" target="_blank" rel="noopener">101hotels</a></cite></blockquote>
 <blockquote><p>«Прекрасный отель с отличным обслуживанием. Номер нам достался светлым, чистым и комфортабельным. Персонал приветливый и отзывчивый. Локация — супер!»</p><cite>Мария, январь 2026 · <a href="https://101hotels.com/opinions/hotel/arkhyz/hotel_kavkaz.html" target="_blank" rel="noopener">101hotels</a></cite></blockquote>
@@ -105,10 +138,6 @@ HTML=f'''<!DOCTYPE html>
 <blockquote><p>«Чисто, хорошее бельё и удобный матрас, вкусный и разнообразный завтрак.»</p><cite>Гость · <a href="https://ostrovok.ru/hotel/russia/arhiz/mid10213906/kavkaz_hotel_2/" target="_blank" rel="noopener">Островок</a></cite></blockquote>
 <blockquote><p>«Сам отель очень понравился, чисто, вкусные комплексные завтраки включены в стоимость. Хочется сюда вернуться.»</p><cite>Elena, август 2023 · <a href="https://ostrovok.ru/hotel/russia/arhiz/mid10213906/kavkaz_hotel_2/" target="_blank" rel="noopener">Островок</a></cite></blockquote>
 <div class="score"><b>9,0</b><span>«Превосходно» на Островке</span><b>649</b><span>отзывов на 101hotels</span></div></div></div></section>
-
-<section class="sec" id="booking"><div class="wrap"><div class="head"><h2>Онлайн-бронирование</h2><p>Актуальные цены и наличие номеров — напрямую от отеля, без комиссий агрегаторов.</p></div>
-<div id="tl-booking-form"></div>
-<p class="small center">Не загружается форма? <a href="https://arkhyz-kavkaz.ru/booking/" target="_blank" rel="noopener" id="bookFallback">Откройте бронирование на странице отеля</a> или напишите нам в мессенджер.</p></div></section>
 
 <section class="sec sec--tint" id="faq"><div class="wrap narrow"><h2>Условия и вопросы</h2>
 <details open><summary>Заезд и выезд</summary><p>Заезд с 14:00, выезд до 12:00. При заселении нужны документы, удостоверяющие личность.</p></details>
