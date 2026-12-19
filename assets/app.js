@@ -53,9 +53,9 @@ function openCal(){render();cal.hidden=false;inp.setAttribute('aria-expanded','t
 function closeCal(){cal.hidden=true;inp.setAttribute('aria-expanded','false');back.classList.remove('on')}
 inp.addEventListener('click',()=>cal.hidden?openCal():closeCal());
 back.addEventListener('click',closeCal);
-document.addEventListener('click',e=>{if(!cal.hidden&&!e.target.closest('.range'))closeCal()});
+document.addEventListener('click',e=>{if(!cal.hidden&&e.target.isConnected&&!e.target.closest('.range'))closeCal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cal.hidden)closeCal()});
-cal.addEventListener('click',e=>{const t=e.target;
+cal.addEventListener('click',e=>{e.stopPropagation();const t=e.target;
  if(t.dataset.nav){view=new Date(view.getFullYear(),view.getMonth()+ +t.dataset.nav,1);render();return}
  if('clear' in t.dataset){st={a:null,b:null};inp.value='';render();hideWeather();return}
  if('close' in t.dataset){closeCal();return}
