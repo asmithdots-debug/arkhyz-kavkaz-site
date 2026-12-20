@@ -30,7 +30,7 @@ def room_html(r):
 <div class="room__fam"><p><b>Едете втроём?</b> Дополнительное место — за отдельную плату.</p><p><b>Дети до 6 лет — бесплатно,</b> если отдельное место не нужно.</p></div>
 <div class="room__cta"><div class="room__price" data-price="{r["tl"]}" aria-live="polite"></div><a class="btn" href="#booking" data-book="{r["tl"]}" data-goal="room_book">Выбрать даты</a></div></div></article>'''
 gal={r["id"]:r["imgs"] for r in ROOMS}
-gal["pool"]=["fa-2","fa-1","fa-11","fa-5","fa-0"]
+gal["pool"]=["fa-2","fa-1","pool-0","fa-11","fa-5","fa-0"]
 gal["hotel"]=["fa-0","fa-3","fa-7","fa-6","fa-9","fa-8"]
 gal["cafe"]=["food-0","food-1","food-2","food-3","food-4","hall-0","hall-1","ba-6","ba-7","ba-8","ba-9","ba-10","ba-4","ba-5"]
 
@@ -42,7 +42,7 @@ def _have(prefix):
     while _os.path.exists(f"{_IMG}/{prefix}-{n}.webp"): out.append(f"{prefix}-{n}");n+=1
     return out
 WHYCARDS=[
- ("♨","Бассейн с подогревом","Открытый, круглогодичный, 13×7 м. Зимой вода 36 °C: после лыж или прогулки — прямо в горы под небо.","why-pool",["fa-2","fa-1","fa-11","fa-5","fa-0","fa-3"]),
+ ("♨","Бассейн с подогревом","Открытый, круглогодичный, 13×7 м. Зимой вода 36 °C: после лыж или прогулки — прямо в горы под небо.","why-pool",["fa-2","pool-0","fa-11","fa-1","fa-5","fa-0","fa-3"]),
  ("☕","Завтраки каждое утро","Комплексные завтраки с 07:30 до 10:00 в панорамном кафе на верхнем этаже с видом на хребет.","why-food",["food-0","food-1","food-2","food-3","food-4","hall-0","hall-1","ba-6","ba-9"]),
  ("⌂","В центре Архыза","Магазины, рынок, кафе, тропы к озёрам и река рядом. До канатных дорог Романтика — около 15 минут на машине.","why-center",["fa-7","ba-0","fa-10","ba-1","ba-3","fa-4"]),
  ("⛷","Для лыжников","Сушилка для ботинок и отдельная стойка для лыж: утром всё сухое и тёплое.","why-ski",_have("dryer")),
@@ -72,7 +72,7 @@ HTML=f'''<!DOCTYPE html>
 <meta property="og:image" content="assets/img/hero-poster.jpg"><meta property="og:locale" content="ru_RU">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Manrope-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=16">
+<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=17">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"Hotel","name":"Отель «Кавказ»","image":"assets/img/hero-poster.jpg","telephone":"+7 928-922-84-44","email":"89289228444@mail.ru","address":{"@type":"PostalAddress","streetAddress":"улица Хубиева, 3А","addressLocality":"село Архыз","addressRegion":"Карачаево-Черкесская Республика","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":43.3344784,"longitude":41.1653976},"checkinTime":"14:00","checkoutTime":"12:00","numberOfRooms":32,"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Открытый бассейн с подогревом","value":True},{"@type":"LocationFeatureSpecification","name":"Завтрак включён","value":True},{"@type":"LocationFeatureSpecification","name":"Бесплатная парковка","value":True},{"@type":"LocationFeatureSpecification","name":"Wi-Fi","value":True}]},ensure_ascii=False)}</script>
 </head><body>
 <header class="top" id="top"><div class="wrap top__in">
@@ -103,7 +103,7 @@ HTML=f'''<!DOCTYPE html>
 <p>Подогреваемый бассейн работает круглый год: зимой <b>36 °C</b>, в остальное время <b>34 °C</b>. Длина 13 м, ширина 7 м, глубина 1,4 м. Вечером с подсветкой — самое запоминающееся место отеля.</p>
 <ul class="ticks"><li>Входит в стоимость проживания</li><li>Вид на горы и заснеженный лес</li><li>Горячая вода, когда на улице минус</li></ul>
 <a class="btn" href="#booking" data-goal="book_click">Забронировать</a></div>
-<div class="mosaic" data-gal="pool"><img src="assets/img/fa-2.webp" alt="Бассейн отеля Кавказ вечером" loading="lazy" data-lb="pool" data-i="0"><img src="assets/img/fa-1.webp" alt="Отель Кавказ вечером" loading="lazy" data-lb="pool" data-i="1"><img src="assets/img/fa-11.webp" alt="Бассейн сверху" loading="lazy" data-lb="pool" data-i="2"></div></div></section>
+<div class="mosaic" data-gal="pool"><img src="assets/img/fa-2.webp" alt="Бассейн отеля Кавказ вечером" loading="lazy" data-lb="pool" data-i="0"><img src="assets/img/fa-1.webp" alt="Отель Кавказ вечером" loading="lazy" data-lb="pool" data-i="1"><img src="assets/img/pool-0.webp" alt="Бассейн с голубой подсветкой у отеля ночью" loading="lazy" data-lb="pool" data-i="2"></div></div></section>
 
 <section class="sec sec--tint" id="food"><div class="wrap split split--rev"><div class="mosaic" data-gal="cafe"><img src="assets/img/food-0.webp" alt="Завтрак в отеле: сырники со сметаной, омлет, фрукты" loading="lazy" data-lb="cafe" data-i="0"><img src="assets/img/food-1.webp" alt="Завтрак у панорамного окна с видом на заснеженную гору" loading="lazy" data-lb="cafe" data-i="1"><img src="assets/img/hall-0.webp" alt="Зал столовой с панорамными окнами, живыми растениями и видом на горы" loading="lazy" data-lb="cafe" data-i="5"></div>
 <div class="split__txt"><h2>Завтраки с видом на горы</h2><p>Комплексные завтраки каждое утро с 07:30 до 10:00 — каши, омлет или яичница, сосиски, овощи и фрукты, сырники, блинчики или запеканка, кофе и чай. Гости отдельно хвалят их в отзывах.</p>
@@ -168,7 +168,7 @@ HTML=f'''<!DOCTYPE html>
 <div class="cookie" id="cookie" hidden><p>Мы используем файлы cookie и сервис Яндекс Метрика, чтобы сайт работал лучше. Продолжая пользоваться сайтом, вы соглашаетесь с <a href="privacy.html">политикой обработки данных</a>.</p><div><button class="btn btn--sm" id="cookieOk">Принять</button> <button class="btn btn--sm btn--ghost" id="cookieNo">Только необходимые</button></div></div>
 <div class="lb" id="lb" hidden><button class="lb__x" aria-label="Закрыть">×</button><button class="lb__n lb__p" aria-label="Назад">‹</button><img id="lbImg" alt=""><button class="lb__n lb__f" aria-label="Вперёд">›</button><span id="lbCnt"></span></div>
 <script>window.SITE={json.dumps(dict(gal=gal,rooms={str(r['tl']):[r['imgs'][0],r['id']] for r in ROOMS},hotelLat=43.3344784,hotelLon=41.1653976),ensure_ascii=False)};</script>
-<script src="assets/config.js?v=16"></script><script src="assets/app.js?v=16"></script>
+<script src="assets/config.js?v=17"></script><script src="assets/app.js?v=17"></script>
 </body></html>'''
 open(f"{OUT}/index.html","w",encoding="utf-8").write(HTML)
 print(len(HTML))

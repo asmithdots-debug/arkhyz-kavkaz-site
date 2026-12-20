@@ -29,7 +29,7 @@ try{
  ok('битых фото в карточках нет',await J(`(async()=>{const a=[...document.querySelectorAll('.strip img,#food img')];a.forEach(i=>i.loading='eager');await Promise.all(a.map(i=>i.decode().catch(()=>0)));return a.filter(i=>!i.naturalWidth).length})()`)===0);
  const hh=await J(`[...document.querySelectorAll('.card--ph')].map(e=>Math.round(e.offsetHeight))`);ok('карточки не растянуты',Math.max(...hh)<360,hh.join(','));
  const mz=await J(`[...document.querySelectorAll('.mosaic')].map(e=>+(e.scrollHeight/e.offsetWidth).toFixed(2))`);ok('блоки фото не растянуты',Math.max(...mz)<=1.05,mz.join(','));
- await shot('why','#why .grid2');await shot('food','#food');await click('#food img');await wait(400);await shot('lb');ok('карусель завтраков открыта',/^1 \/ /.test(await J(`document.querySelector('#lbCnt').textContent`)));await click('.lb__x');
+ await shot('why','#why .grid2');await shot('food','#food');await shot('pool','#pool');await click('#food img');await wait(400);await shot('lb');ok('карусель завтраков открыта',/^1 \/ /.test(await J(`document.querySelector('#lbCnt').textContent`)));await click('.lb__x');
  await shot('r1','#rooms .rooms');await shot('r3','#room-standard');
  await click('#range');await until(`!!document.querySelector('[data-d="2026-12-31"]')`);await wait(300);
  ok('31 дек закрыто для заезда',await J(`document.querySelector('[data-d="2026-12-31"]').disabled`));await shot('cal');await click('#range');
