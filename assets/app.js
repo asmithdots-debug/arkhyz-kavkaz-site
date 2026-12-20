@@ -13,6 +13,10 @@ const ck=$('#cookie'); if(!consent()) ck.hidden=false; else if(consent()==='all'
 $('#cookieOk').onclick=()=>{localStorage.setItem('cookie-consent','all');ck.hidden=true;loadYM()};
 $('#cookieNo').onclick=()=>{localStorage.setItem('cookie-consent','necessary');ck.hidden=true};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-goal]'); if(a)goal(a.dataset.goal)});
+/* ---- стихотворение целиком ---- */
+const poem=$('#poem');
+document.addEventListener('click',e=>{if(e.target.closest('[data-poem]')){poem.showModal?poem.showModal():poem.setAttribute('open','')}
+ if(e.target.closest('[data-poem-close]')||e.target===poem)poem.close?poem.close():poem.removeAttribute('open')});
 /* ---- меню ---- */
 const nav=$('#nav'),bg=$('#burger');
 bg.onclick=()=>{const o=nav.classList.toggle('open');bg.setAttribute('aria-expanded',o)};

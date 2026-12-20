@@ -71,7 +71,7 @@ HTML=f'''<!DOCTYPE html>
 <meta property="og:image" content="assets/img/hero-poster.jpg"><meta property="og:locale" content="ru_RU">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Manrope-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=21">
+<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=23">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"Hotel","name":"Отель «Кавказ»","image":"assets/img/hero-poster.jpg","telephone":"+7 928-922-84-44","email":"89289228444@mail.ru","address":{"@type":"PostalAddress","streetAddress":"улица Хубиева, 3А","addressLocality":"село Архыз","addressRegion":"Карачаево-Черкесская Республика","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":43.3344784,"longitude":41.1653976},"checkinTime":"14:00","checkoutTime":"12:00","numberOfRooms":32,"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Открытый бассейн с подогревом","value":True},{"@type":"LocationFeatureSpecification","name":"Завтрак включён","value":True},{"@type":"LocationFeatureSpecification","name":"Бесплатная парковка","value":True},{"@type":"LocationFeatureSpecification","name":"Wi-Fi","value":True}]},ensure_ascii=False)}</script>
 </head><body>
 <header class="top" id="top"><div class="wrap top__in">
@@ -83,8 +83,10 @@ HTML=f'''<!DOCTYPE html>
 
 <section class="hero"><video class="hero__video" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero-poster.jpg"><source src="assets/video/hero.mp4" type="video/mp4"></video><div class="hero__shade"></div>
 <div class="wrap hero__in"><p class="eyebrow">Архыз · Карачаево-Черкесия</p>
-<h1>Тёплый отель в центре Архыза</h1>
-<p class="lead">Бассейн с подогревом под открытым небом, завтрак и вид на горы — всё включено в стоимость номера.</p>
+<figure class="verse"><blockquote><p>Хотя я судьбой на заре моих дней,<br>О южные горы, отторгнут от вас,<br>Чтоб вечно их помнить, там надо быть раз.<br>Как сладкую песню отчизны моей,<br><span class="verse__last">Люблю я Кавказ.</span></p></blockquote>
+<figcaption>— М. Ю. Лермонтов, «Кавказ», 1830 · <button type="button" class="verse__more" data-poem data-goal="poem_open">Читать полностью</button></figcaption></figure>
+<h1>Отель «Кавказ» рад приветствовать вас в высокогорном посёлке Архыз</h1>
+<p class="lead">В самом центре окружённого горами посёлка расположился наш отель. Он предлагает вам отдых в комфортабельных номерах с завтраком и тёплым бассейном. Спланируйте ваш отдых с нами.</p>
 <form class="search" id="search" autocomplete="off"><div class="field range"><label for="range">Заезд — выезд</label><input type="text" id="range" readonly placeholder="Выберите даты" autocomplete="off" aria-haspopup="dialog" aria-expanded="false"><div class="cal" id="cal" role="dialog" aria-label="Выбор дат" hidden></div></div>
 <div class="field"><label for="adults">Гостей</label><select id="adults"><option value="1">1</option><option value="2" selected>2</option><option value="3">3 (с доп. местом)</option></select></div>
 <button class="btn btn--lg" type="submit" data-goal="search_submit">Найти номер</button></form>
@@ -165,9 +167,13 @@ HTML=f'''<!DOCTYPE html>
 
 <div class="mbar"><a href="tel:+79289228444" data-goal="phone_click">Позвонить</a><a href="https://wa.me/79289228444" data-goal="wa_click" target="_blank" rel="noopener">WhatsApp</a><a class="mbar__book" href="#booking" data-goal="book_click">Забронировать</a></div>
 <div class="cookie" id="cookie" hidden><p>Мы используем файлы cookie и сервис Яндекс Метрика, чтобы сайт работал лучше. Продолжая пользоваться сайтом, вы соглашаетесь с <a href="privacy.html">политикой обработки данных</a>.</p><div><button class="btn btn--sm" id="cookieOk">Принять</button> <button class="btn btn--sm btn--ghost" id="cookieNo">Только необходимые</button></div></div>
+<dialog class="poem" id="poem" aria-labelledby="poemT"><button type="button" class="poem__x" data-poem-close aria-label="Закрыть">×</button>
+<h2 id="poemT">Кавказ</h2><p class="poem__by">Михаил Юрьевич Лермонтов, 1830</p>
+<div class="poem__text"><p>Хотя я судьбой на заре моих дней,<br>О южные горы, отторгнут от вас,<br>Чтоб вечно их помнить, там надо быть раз.<br>Как сладкую песню отчизны моей,<br><span class="verse__last">Люблю я Кавказ.</span></p><p>В младенческих летах я мать потерял.<br>Но мнилось, что в розовый вечера час<br>Та степь повторяла мне памятный глас.<br>За это люблю я вершины тех скал,<br><span class="verse__last">Люблю я Кавказ.</span></p><p>Я счастлив был с вами, ущелия гор;<br>Пять лет пронеслось: всё тоскую по вас.<br>Там видел я пару божественных глаз;<br>И сердце лепечет, воспомня тот взор:<br><span class="verse__last">Люблю я Кавказ!..</span></p></div>
+<p class="small">Текст по изданию: М. Ю. Лермонтов. Полное собрание сочинений, 1941 (по автографу).</p></dialog>
 <div class="lb" id="lb" hidden><button class="lb__x" aria-label="Закрыть">×</button><button class="lb__n lb__p" aria-label="Назад">‹</button><img id="lbImg" alt=""><button class="lb__n lb__f" aria-label="Вперёд">›</button><span id="lbCnt"></span></div>
 <script>window.SITE={json.dumps(dict(gal=gal,rooms={str(r['tl']):[r['imgs'][0],r['id']] for r in ROOMS},hotelLat=43.3344784,hotelLon=41.1653976),ensure_ascii=False)};</script>
-<script src="assets/config.js?v=21"></script><script src="assets/app.js?v=21"></script>
+<script src="assets/config.js?v=23"></script><script src="assets/app.js?v=23"></script>
 </body></html>'''
 open(f"{OUT}/index.html","w",encoding="utf-8").write(HTML)
 print(len(HTML))

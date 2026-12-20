@@ -10,7 +10,7 @@
 <meta property="og:image" content="assets/img/hero-poster.jpg"><meta property="og:locale" content="ru_RU">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Manrope-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=21">
+<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=23">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Hotel", "name": "Отель «Кавказ»", "image": "assets/img/hero-poster.jpg", "telephone": "+7 928-922-84-44", "email": "89289228444@mail.ru", "address": {"@type": "PostalAddress", "streetAddress": "улица Хубиева, 3А", "addressLocality": "село Архыз", "addressRegion": "Карачаево-Черкесская Республика", "addressCountry": "RU"}, "geo": {"@type": "GeoCoordinates", "latitude": 43.3344784, "longitude": 41.1653976}, "checkinTime": "14:00", "checkoutTime": "12:00", "numberOfRooms": 32, "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": "Открытый бассейн с подогревом", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Завтрак включён", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Бесплатная парковка", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Wi-Fi", "value": true}]}</script>
 </head><body>
 <header class="top" id="top"><div class="wrap top__in">
@@ -22,8 +22,10 @@
 
 <section class="hero"><video class="hero__video" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero-poster.jpg"><source src="assets/video/hero.mp4" type="video/mp4"></video><div class="hero__shade"></div>
 <div class="wrap hero__in"><p class="eyebrow">Архыз · Карачаево-Черкесия</p>
-<h1>Тёплый отель в центре Архыза</h1>
-<p class="lead">Бассейн с подогревом под открытым небом, завтрак и вид на горы — всё включено в стоимость номера.</p>
+<figure class="verse"><blockquote><p>Хотя я судьбой на заре моих дней,<br>О южные горы, отторгнут от вас,<br>Чтоб вечно их помнить, там надо быть раз.<br>Как сладкую песню отчизны моей,<br><span class="verse__last">Люблю я Кавказ.</span></p></blockquote>
+<figcaption>— М. Ю. Лермонтов, «Кавказ», 1830 · <button type="button" class="verse__more" data-poem data-goal="poem_open">Читать полностью</button></figcaption></figure>
+<h1>Отель «Кавказ» рад приветствовать вас в высокогорном посёлке Архыз</h1>
+<p class="lead">В самом центре окружённого горами посёлка расположился наш отель. Он предлагает вам отдых в комфортабельных номерах с завтраком и тёплым бассейном. Спланируйте ваш отдых с нами.</p>
 <form class="search" id="search" autocomplete="off"><div class="field range"><label for="range">Заезд — выезд</label><input type="text" id="range" readonly placeholder="Выберите даты" autocomplete="off" aria-haspopup="dialog" aria-expanded="false"><div class="cal" id="cal" role="dialog" aria-label="Выбор дат" hidden></div></div>
 <div class="field"><label for="adults">Гостей</label><select id="adults"><option value="1">1</option><option value="2" selected>2</option><option value="3">3 (с доп. местом)</option></select></div>
 <button class="btn btn--lg" type="submit" data-goal="search_submit">Найти номер</button></form>
@@ -140,7 +142,11 @@
 
 <div class="mbar"><a href="tel:+79289228444" data-goal="phone_click">Позвонить</a><a href="https://wa.me/79289228444" data-goal="wa_click" target="_blank" rel="noopener">WhatsApp</a><a class="mbar__book" href="#booking" data-goal="book_click">Забронировать</a></div>
 <div class="cookie" id="cookie" hidden><p>Мы используем файлы cookie и сервис Яндекс Метрика, чтобы сайт работал лучше. Продолжая пользоваться сайтом, вы соглашаетесь с <a href="privacy.html">политикой обработки данных</a>.</p><div><button class="btn btn--sm" id="cookieOk">Принять</button> <button class="btn btn--sm btn--ghost" id="cookieNo">Только необходимые</button></div></div>
+<dialog class="poem" id="poem" aria-labelledby="poemT"><button type="button" class="poem__x" data-poem-close aria-label="Закрыть">×</button>
+<h2 id="poemT">Кавказ</h2><p class="poem__by">Михаил Юрьевич Лермонтов, 1830</p>
+<div class="poem__text"><p>Хотя я судьбой на заре моих дней,<br>О южные горы, отторгнут от вас,<br>Чтоб вечно их помнить, там надо быть раз.<br>Как сладкую песню отчизны моей,<br><span class="verse__last">Люблю я Кавказ.</span></p><p>В младенческих летах я мать потерял.<br>Но мнилось, что в розовый вечера час<br>Та степь повторяла мне памятный глас.<br>За это люблю я вершины тех скал,<br><span class="verse__last">Люблю я Кавказ.</span></p><p>Я счастлив был с вами, ущелия гор;<br>Пять лет пронеслось: всё тоскую по вас.<br>Там видел я пару божественных глаз;<br>И сердце лепечет, воспомня тот взор:<br><span class="verse__last">Люблю я Кавказ!..</span></p></div>
+<p class="small">Текст по изданию: М. Ю. Лермонтов. Полное собрание сочинений, 1941 (по автографу).</p></dialog>
 <div class="lb" id="lb" hidden><button class="lb__x" aria-label="Закрыть">×</button><button class="lb__n lb__p" aria-label="Назад">‹</button><img id="lbImg" alt=""><button class="lb__n lb__f" aria-label="Вперёд">›</button><span id="lbCnt"></span></div>
 <script>window.SITE={"gal": {"basement-double": ["ts7-0", "ts7-1", "ts7-2", "ts7-3", "ts7-4", "ts7-5"], "basement-twin": ["ts3-0", "ts3-1", "ts3-6", "ts3-2", "ts3-3", "ts3-4"], "floor1-double": ["e15-0", "e15-1", "e15-2", "e15-3", "e15-4", "e15-5"], "floor1-twin": ["e14-0", "e14-1", "e14-2", "e14-3", "e14-4", "e14-5"], "standard": ["s21-1", "s23-1", "s34-0", "s34-2", "s21-2", "s21-5", "s23-0", "s23-3", "s34-1", "s21-4"], "improved": ["u37-0", "u36-2", "u37-3", "u36-0", "u37-2", "u36-3", "u29-0", "u37-1", "u29-1", "u37-4", "u37-5"], "pool": ["fa-2", "fa-1", "pool-0", "fa-11", "fa-5", "fa-0"], "hotel": ["fa-0", "fa-3", "fa-7", "fa-6", "fa-9", "fa-8"], "cafe": ["food-0", "food-1", "food-2", "food-3", "food-4", "hall-0", "hall-1", "hall-2", "ba-6", "ba-7", "ba-8", "ba-9", "ba-10", "ba-4", "ba-5"], "why-pool": ["fa-1", "pool-0", "fa-2", "fa-11", "fa-5", "fa-0", "fa-3"], "why-food": ["food-1", "food-0", "food-2", "food-3", "food-4", "hall-0", "hall-1", "hall-2", "ba-6", "ba-9"], "why-center": ["view-0", "fa-7", "ba-0", "fa-10", "ba-1", "ba-3", "fa-4"], "why-ski": ["dryer-0", "dryer-1"], "why-kitchen": ["kitchen-0", "kitchen-1", "kitchen-2"], "why-park": ["fa-9", "fa-6", "fa-0"]}, "rooms": {"377009": ["ts7-0", "basement-double"], "377010": ["ts3-0", "basement-twin"], "377012": ["e15-0", "floor1-double"], "377011": ["e14-0", "floor1-twin"], "376921": ["s21-1", "standard"], "377006": ["u37-0", "improved"]}, "hotelLat": 43.3344784, "hotelLon": 41.1653976};</script>
-<script src="assets/config.js?v=21"></script><script src="assets/app.js?v=21"></script>
+<script src="assets/config.js?v=23"></script><script src="assets/app.js?v=23"></script>
 </body></html>
