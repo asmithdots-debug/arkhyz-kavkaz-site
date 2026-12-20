@@ -2,29 +2,33 @@ import html,json,os
 OUT=__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"..")
 H=html.escape
 ROOMS=[
- dict(id="standard",name="Двухместный стандарт",tag="Стандарт",area=24,tl=376921,imgs=[f"s21-{i}" for i in range(6)]+[f"s34-{i}" for i in range(4)],
-  desc="Просторный номер с двуспальной кроватью и диваном для третьего гостя. Ванная комната, халаты, тапочки, чайник, чай и кофе.",feats=["Двуспальная кровать + диван","Ванная, фен, халаты, тапочки","Мини-холодильник, чайник, ТВ"]),
- dict(id="floor1-double",name="Двухместный номер с двуспальной кроватью",tag="1 этаж",area=24,tl=377012,imgs=[f"e15-{i}" for i in range(6)],
-  desc="Номер на 1 этаже: удобно с багажом и лыжами. Двуспальная кровать, диван, ванная комната, холодильник.",feats=["Двуспальная кровать + диван","Халаты, тапочки, чай и кофе","Холодильник, ТВ, Wi-Fi"]),
- dict(id="floor1-twin",name="Двухместный номер с раздельными кроватями",tag="1 этаж",area=24,tl=377011,imgs=[f"e14-{i}" for i in range(6)],
-  desc="Две раздельные кровати и диван: подойдёт друзьям, коллегам или семье с ребёнком. Вид на горы из окна.",feats=["Две раздельные кровати + диван","Ванная, фен, гигиенические средства","Холодильник, чайник, чай и кофе"]),
- dict(id="improved",name="Улучшенный двухместный номер",tag="30 м²",area=30,tl=377006,imgs=[f"u37-{i}" for i in range(6)]+["u36-0","u36-1"],
-  desc="Самый просторный номер отеля: двуспальная кровать, диван, большие окна с видом на горы и лес.",feats=["Двуспальная кровать + диван","Панорамные окна, вид на горы","Халаты, тапочки, чай и кофе"]),
- dict(id="basement-double",name="Двухместный стандарт с двуспальной кроватью",tag="Цокольный этаж",area=24,tl=377009,imgs=[f"ts7-{i}" for i in range(6)],
-  desc="Тёплый номер на цокольном этаже, с окном. Всё для отдыха: чайник, холодильник, фен, телевизор.",feats=["Двуспальная кровать","Окно, чайник, холодильник","Завтрак и бассейн включены"]),
- dict(id="basement-twin",name="Двухместный стандарт с раздельными кроватями",tag="Цокольный этаж",area=24,tl=377010,imgs=[f"ts3-{i}" for i in range(6)],
-  desc="Цокольный этаж, с окном. Две раздельные кровати и диван, рассчитан на 2–3 человека.",feats=["Две раздельные кровати + диван","Окно, чайник, холодильник","Завтрак и бассейн включены"]),
+ dict(id="basement-double",name="(цоколь) Двухместный стандарт с двуспальной кроватью",area=24,tl=377009,imgs=[f"ts7-{i}" for i in range(6)],
+  desc="Уютный номер на цокольном этаже, с окном. Всё для отдыха под рукой, а цена приятнее, чем на верхних этажах.",feats=["Двуспальная кровать + диван","Чайник, холодильник, фен, телевизор","Ванная комната, халаты и тапочки"]),
+ dict(id="basement-twin",name="(цоколь) Двухместный стандарт с раздельными кроватями",area=24,tl=377010,imgs=["ts3-0","ts3-1","ts3-6","ts3-2","ts3-3","ts3-4"],
+  desc="Цокольный этаж, с окном. Две отдельные кровати: удобно друзьям, коллегам и компании лыжников.",feats=["Две раздельные кровати + диван","Чайник, холодильник, фен, телевизор","Ванная комната, халаты и тапочки"]),
+ dict(id="floor1-double",name="(1 этаж) Двухместный номер с двуспальной кроватью",area=24,tl=377012,imgs=[f"e15-{i}" for i in range(6)],
+  desc="Номер на первом этаже: не нужно подниматься по лестнице с багажом и лыжами.",feats=["Двуспальная кровать + диван","Холодильник, чайник, чай и кофе","Ванная комната, халаты и тапочки"]),
+ dict(id="floor1-twin",name="(1 этаж) Двухместный номер с раздельными кроватями",area=24,tl=377011,imgs=[f"e14-{i}" for i in range(6)],
+  desc="Первый этаж и две отдельные кровати: подойдёт друзьям, коллегам или родителю с ребёнком.",feats=["Две раздельные кровати + диван","Холодильник, чайник, чай и кофе","Ванная комната, фен, гигиенические средства"]),
+ dict(id="standard",name="Двухместный стандарт",area=24,tl=376921,beds=True,imgs=["s21-1","s23-1","s34-0","s34-2","s21-2","s21-5","s23-0","s23-3","s34-1","s21-4"],
+  desc="Просторный светлый номер с диваном, ванной комнатой и всем, что нужно для отдыха в горах.",feats=["Диван для третьего гостя","Холодильник, чайник, чай и кофе","Ванная комната, фен, халаты и тапочки"]),
+ dict(id="improved",name="Улучшенный двухместный номер",area=30,tl=377006,beds=True,view="Вид на горы и реку",imgs=["u37-0","u36-2","u37-3","u36-0","u37-2","u36-3","u29-0","u37-1","u29-1","u37-4","u37-5"],
+  desc="Самый просторный номер отеля. За окном горы, заснеженный лес и река.",feats=["Просторные 30 м² и диван для третьего гостя","Холодильник, чайник, чай и кофе","Ванная комната, фен, халаты и тапочки"]),
 ]
+ALT={"u36-2":"вид из окна на горы и реку","u36-3":"вид из окна на горы","u37-3":"вид из окна на горы и лес","s34-2":"вид из окна на горы","s23-3":"вид из окна на горы","e15-5":"вид из окна","e14-5":"вид из окна на горы"}
 def room_html(r):
     ims=r["imgs"]
-    slides="".join(f'<img src="assets/img/{i}.webp" alt="{H(r["name"])}, фото {n+1}" loading="lazy" data-lb="{r["id"]}" data-i="{n}">' for n,i in enumerate(ims))
+    slides="".join(f'<img src="assets/img/{i}.webp" alt="{H(r["name"])}: {ALT.get(i,"фото "+str(n+1))}" loading="lazy" data-lb="{r["id"]}" data-i="{n}">' for n,i in enumerate(ims))
     feats="".join(f"<li>{H(f)}</li>" for f in r["feats"])
+    view=f'<li class="ticks__hl">{H(r["view"])}</li>' if r.get("view") else ""
+    beds='<p class="room__beds"><b>Кровати на выбор:</b> одна общая или две раздельные. Укажите пожелание при бронировании.</p>' if r.get("beds") else ""
     return f'''<article class="room" id="room-{r["id"]}" data-room="{r["id"]}" data-tl="{r["tl"]}">
 <div class="room__media"><div class="slides" tabindex="0" aria-label="Фотографии номера">{slides}</div>
-<button class="nav prev" aria-label="Назад">‹</button><button class="nav next" aria-label="Вперёд">›</button><span class="room__tag">{H(r["tag"])}</span></div>
+<button class="nav prev" aria-label="Назад">‹</button><button class="nav next" aria-label="Вперёд">›</button><span class="room__tag">{r["area"]} м²</span></div>
 <div class="room__body"><h3>{H(r["name"])}</h3>
-<p class="room__meta">{r["area"]} м² · 1 комната · до 3 мест</p><p>{H(r["desc"])}</p><ul class="ticks">{feats}</ul>
-<div class="room__cta"><a class="btn" href="#booking" data-book="{r["tl"]}" data-goal="room_book">Узнать цену</a><span class="small">Завтрак и бассейн включены</span></div></div></article>'''
+<p class="room__meta">{r["area"]} м² · 2 основных места + 1 дополнительное</p>{beds}<p>{H(r["desc"])}</p><ul class="ticks">{view}{feats}</ul>
+<div class="room__fam"><p><b>Едете втроём?</b> Дополнительное место — за отдельную плату.</p><p><b>Дети до 6 лет — бесплатно,</b> если отдельное место не нужно.</p></div>
+<div class="room__cta"><div class="room__price" data-price="{r["tl"]}" aria-live="polite"></div><a class="btn" href="#booking" data-book="{r["tl"]}" data-goal="room_book">Выбрать даты</a></div></div></article>'''
 gal={r["id"]:r["imgs"] for r in ROOMS}
 gal["pool"]=["fa-2","fa-1","fa-11","fa-5","fa-0"]
 gal["hotel"]=["fa-0","fa-3","fa-7","fa-6","fa-9","fa-8"]
@@ -68,7 +72,7 @@ HTML=f'''<!DOCTYPE html>
 <meta property="og:image" content="assets/img/hero-poster.jpg"><meta property="og:locale" content="ru_RU">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Manrope-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=10">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"Hotel","name":"Отель «Кавказ»","image":"assets/img/hero-poster.jpg","telephone":"+7 928-922-84-44","email":"89289228444@mail.ru","address":{"@type":"PostalAddress","streetAddress":"улица Хубиева, 3А","addressLocality":"село Архыз","addressRegion":"Карачаево-Черкесская Республика","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":43.3344784,"longitude":41.1653976},"checkinTime":"14:00","checkoutTime":"12:00","numberOfRooms":32,"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Открытый бассейн с подогревом","value":True},{"@type":"LocationFeatureSpecification","name":"Завтрак включён","value":True},{"@type":"LocationFeatureSpecification","name":"Бесплатная парковка","value":True},{"@type":"LocationFeatureSpecification","name":"Wi-Fi","value":True}]},ensure_ascii=False)}</script>
 </head><body>
 <header class="top" id="top"><div class="wrap top__in">
@@ -83,7 +87,7 @@ HTML=f'''<!DOCTYPE html>
 <h1>Тёплый отель в центре Архыза</h1>
 <p class="lead">Бассейн с подогревом под открытым небом, завтрак и вид на горы — всё включено в стоимость номера.</p>
 <form class="search" id="search" autocomplete="off"><div class="field range"><label for="range">Заезд — выезд</label><input type="text" id="range" readonly placeholder="Выберите даты" autocomplete="off" aria-haspopup="dialog" aria-expanded="false"><div class="cal" id="cal" role="dialog" aria-label="Выбор дат" hidden></div></div>
-<div class="field"><label for="adults">Гостей</label><select id="adults"><option>1</option><option selected>2</option><option>3</option></select></div>
+<div class="field"><label for="adults">Гостей</label><select id="adults"><option value="1">1</option><option value="2" selected>2</option><option value="3">3 (с доп. местом)</option></select></div>
 <button class="btn btn--lg" type="submit" data-goal="search_submit">Найти номер</button></form>
 <div class="weather" id="weather" hidden aria-live="polite"></div>
 <ul class="facts"><li><b>32</b> номера</li><li><b>36 °C</b> бассейн зимой</li><li><b>07:30–10:00</b> завтрак</li><li><b>Бесплатная</b> парковка</li></ul></div></section>
@@ -91,7 +95,7 @@ HTML=f'''<!DOCTYPE html>
 <section class="sec" id="why"><div class="wrap"><h2>Почему гости возвращаются</h2>
 <div class="grid2">{WHY_HTML}</div></div></section>
 
-<section class="sec sec--tint" id="rooms"><div class="wrap"><div class="head"><h2>Номера</h2><p>Все номера — для 2–3 гостей. Цены на выбранные даты показывает онлайн-бронирование, без звонков и ожидания.</p></div>
+<section class="sec sec--tint" id="rooms"><div class="wrap"><div class="head"><h2>Номера</h2><p>Шесть категорий для 2–3 гостей. Завтрак и бассейн включены. <span id="priceStamp">Цены и наличие — напрямую из системы бронирования отеля.</span></p></div>
 <div class="rooms">{"".join(room_html(r) for r in ROOMS)}</div>
 <p class="note">В оснащении номеров: Wi-Fi, телевизор, электронные замки, фен, ортопедический матрас, отопление, туалетные принадлежности, вид на горы или во двор (зависит от номера).</p></div></section>
 
@@ -109,6 +113,7 @@ HTML=f'''<!DOCTYPE html>
 
 <section class="sec" id="booking"><div class="wrap"><div class="head"><h2>Цены и бронирование</h2><p>Выберите даты — покажем свободные номера и цены напрямую от отеля, без комиссий агрегаторов.</p></div>
 <div class="bk-hint" id="bkHint" hidden></div>
+<p class="small" id="kidsNote">Едете с ребёнком до 6 лет и отдельное место не нужно? Не включайте его в число гостей: проживание бесплатное.</p>
 <div id="prices" class="prices" aria-live="polite"><div class="pr-empty"><p>Выберите даты заезда и выезда, чтобы увидеть свободные номера и цены.</p><button class="btn" type="button" data-opencal data-goal="open_calendar">Выбрать даты</button></div></div>
 <div id="tl-booking-form" hidden></div>
 <div class="bk-fb"><span>Бронирование и оплата оформляются на официальной странице отеля (TravelLine).</span><a class="btn btn--sm btn--ghost js-bookfb" href="https://arkhyz-kavkaz.ru/booking/" target="_blank" rel="noopener" data-goal="book_fallback">Открыть страницу бронирования</a><a class="btn btn--sm btn--ghost" href="tel:+79289228444" data-goal="phone_click">Позвонить</a></div></div></section>
@@ -145,7 +150,7 @@ HTML=f'''<!DOCTYPE html>
 <section class="sec sec--tint" id="faq"><div class="wrap narrow"><h2>Условия и вопросы</h2>
 <details open><summary>Заезд и выезд</summary><p>Заезд с 14:00, выезд до 12:00. При заселении нужны документы, удостоверяющие личность.</p></details>
 <details><summary>Отмена бронирования</summary><p>Бесплатная отмена за 14 дней до заезда. При отмене позже удерживается стоимость первой ночи. В праздничные дни предоплата невозвратна. Бронь подтверждается после получения предоплаты.</p></details>
-<details><summary>Дети и дополнительные места</summary><p>Дети до 5 лет размещаются бесплатно без дополнительного места. Номера рассчитаны на 2–3 человека, в каждом есть диван.</p></details>
+<details><summary>Дети и дополнительные места</summary><p>Дети до 6 лет живут бесплатно, если отдельное место не нужно: при онлайн-бронировании не включайте их в число гостей и напишите возраст в комментарии. В каждом номере можно добавить одно дополнительное место за отдельную плату, её сумма видна при выборе трёх гостей.</p></details>
 <details><summary>Можно с животными и курить?</summary><p>Нет: заселение с животными не предусмотрено, курение в помещениях запрещено. Тишина в номерах после 23:00.</p></details>
 <details><summary>Сколько до подъёмников?</summary><p>Отель в посёлке Архыз, до канатных дорог Романтика около 7,5 км (примерно 15 минут на машине). Мы подскажем, как добраться на такси.</p></details>
 <details><summary>Есть ли парковка и Wi-Fi?</summary><p>Парковка на территории бесплатная, с видеонаблюдением, бронировать не нужно. Wi-Fi в номерах есть.</p></details></div></section>
@@ -157,13 +162,13 @@ HTML=f'''<!DOCTYPE html>
 <div class="map"><iframe title="Карта: отель Кавказ, Архыз" loading="lazy" src="https://yandex.ru/map-widget/v1/?ll=41.1653976%2C43.3344784&z=15&pt=41.1653976%2C43.3344784%2Cpm2rdm"></iframe></div></div></section>
 
 <footer class="foot"><div class="wrap"><div class="foot__in"><span>© 2026 Отель «Кавказ», Архыз</span><span><a href="privacy.html">Политика обработки персональных данных</a> · <a href="https://arkhyz-kavkaz.ru/" target="_blank" rel="noopener">Официальный сайт отеля</a></span></div>
-<p class="small foot__legal">[Реквизиты: наименование юр. лица/ИП, ИНН, ОГРН/ОГРНИП, адрес — заполнить]. Фотографии: Кристина Байрамкулова. WhatsApp принадлежит компании Meta, признанной в РФ экстремистской организацией и запрещённой. Не является публичной офертой; актуальные цены и условия — в модуле бронирования.</p></div></footer>
+<p class="small foot__legal">[Реквизиты: наименование юр. лица/ИП, ИНН, ОГРН/ОГРНИП, адрес — заполнить]. Фотографии: Кристина Байрамкулова. WhatsApp принадлежит компании Meta, признанной в РФ экстремистской организацией и запрещённой. Отель включён в реестр классифицированных средств размещения, запись <a href="https://tourism.fsa.gov.ru/ru/resorts/hotels/01a2645e-2e3a-73aa-b70e-b613304d2bf2/about-resort" target="_blank" rel="noopener">№ С092026031110</a>. Не является публичной офертой; актуальные цены и условия — в модуле бронирования.</p></div></footer>
 
 <div class="mbar"><a href="tel:+79289228444" data-goal="phone_click">Позвонить</a><a href="https://wa.me/79289228444" data-goal="wa_click" target="_blank" rel="noopener">WhatsApp</a><a class="mbar__book" href="#booking" data-goal="book_click">Забронировать</a></div>
 <div class="cookie" id="cookie" hidden><p>Мы используем файлы cookie и сервис Яндекс Метрика, чтобы сайт работал лучше. Продолжая пользоваться сайтом, вы соглашаетесь с <a href="privacy.html">политикой обработки данных</a>.</p><div><button class="btn btn--sm" id="cookieOk">Принять</button> <button class="btn btn--sm btn--ghost" id="cookieNo">Только необходимые</button></div></div>
 <div class="lb" id="lb" hidden><button class="lb__x" aria-label="Закрыть">×</button><button class="lb__n lb__p" aria-label="Назад">‹</button><img id="lbImg" alt=""><button class="lb__n lb__f" aria-label="Вперёд">›</button><span id="lbCnt"></span></div>
 <script>window.SITE={json.dumps(dict(gal=gal,rooms={str(r['tl']):[r['imgs'][0],r['id']] for r in ROOMS},hotelLat=43.3344784,hotelLon=41.1653976),ensure_ascii=False)};</script>
-<script src="assets/config.js?v=9"></script><script src="assets/app.js?v=9"></script>
+<script src="assets/config.js?v=10"></script><script src="assets/app.js?v=10"></script>
 </body></html>'''
 open(f"{OUT}/index.html","w",encoding="utf-8").write(HTML)
 print(len(HTML))
