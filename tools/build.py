@@ -57,7 +57,7 @@ def _card(ic,title,text,key,imgs):
 for _c in WHYCARDS:
     gal[_c[3]]=_c[4]
 _inc=["Завтрак с 07:30 до 10:00","Подогреваемый бассейн","Сушилка для лыжного снаряжения","Кухня самообслуживания","Мангальная зона","Парковка с видеонаблюдением","Wi-Fi"]
-WHY_HTML="".join(_card(*c) for c in WHYCARDS)+'<div class="card card--wide incl"><h3>Всё включено в стоимость проживания</h3><p>Завтрак, бассейн, сушилка и кухня входят в стоимость проживания.</p><ul class="incl__list">'+"".join(f"<li>{H(x)}</li>" for x in _inc)+"</ul></div>"
+WHY_HTML="".join(_card(*c) for c in WHYCARDS)+'<div class="card card--wide incl"><h3>В стоимость проживания входит:</h3><ul class="incl__list">'+"".join(f"<li>{H(x)}</li>" for x in _inc)+"</ul></div>"
 
 HTML=f'''<!DOCTYPE html>
 <html lang="ru"><head>
@@ -71,7 +71,7 @@ HTML=f'''<!DOCTYPE html>
 <meta property="og:image" content="assets/img/hero-poster.jpg"><meta property="og:locale" content="ru_RU">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Manrope-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=20">
+<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=21">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"Hotel","name":"Отель «Кавказ»","image":"assets/img/hero-poster.jpg","telephone":"+7 928-922-84-44","email":"89289228444@mail.ru","address":{"@type":"PostalAddress","streetAddress":"улица Хубиева, 3А","addressLocality":"село Архыз","addressRegion":"Карачаево-Черкесская Республика","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":43.3344784,"longitude":41.1653976},"checkinTime":"14:00","checkoutTime":"12:00","numberOfRooms":32,"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Открытый бассейн с подогревом","value":True},{"@type":"LocationFeatureSpecification","name":"Завтрак включён","value":True},{"@type":"LocationFeatureSpecification","name":"Бесплатная парковка","value":True},{"@type":"LocationFeatureSpecification","name":"Wi-Fi","value":True}]},ensure_ascii=False)}</script>
 </head><body>
 <header class="top" id="top"><div class="wrap top__in">
@@ -167,7 +167,7 @@ HTML=f'''<!DOCTYPE html>
 <div class="cookie" id="cookie" hidden><p>Мы используем файлы cookie и сервис Яндекс Метрика, чтобы сайт работал лучше. Продолжая пользоваться сайтом, вы соглашаетесь с <a href="privacy.html">политикой обработки данных</a>.</p><div><button class="btn btn--sm" id="cookieOk">Принять</button> <button class="btn btn--sm btn--ghost" id="cookieNo">Только необходимые</button></div></div>
 <div class="lb" id="lb" hidden><button class="lb__x" aria-label="Закрыть">×</button><button class="lb__n lb__p" aria-label="Назад">‹</button><img id="lbImg" alt=""><button class="lb__n lb__f" aria-label="Вперёд">›</button><span id="lbCnt"></span></div>
 <script>window.SITE={json.dumps(dict(gal=gal,rooms={str(r['tl']):[r['imgs'][0],r['id']] for r in ROOMS},hotelLat=43.3344784,hotelLon=41.1653976),ensure_ascii=False)};</script>
-<script src="assets/config.js?v=20"></script><script src="assets/app.js?v=20"></script>
+<script src="assets/config.js?v=21"></script><script src="assets/app.js?v=21"></script>
 </body></html>'''
 open(f"{OUT}/index.html","w",encoding="utf-8").write(HTML)
 print(len(HTML))
