@@ -65,10 +65,6 @@ details{background:#fff;border:1px solid var(--line);border-radius:14px;margin:1
 .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
 .card--ph{display:grid;grid-template-columns:1fr minmax(120px,27%);padding:0;overflow:hidden;min-height:230px}
 .card--nophoto{grid-template-columns:1fr}.card__txt{padding:26px}
-.strip{display:grid;grid-auto-rows:1fr;gap:2px;background:var(--line)}
-.strip img{width:100%;height:100%;min-height:70px;object-fit:cover;cursor:zoom-in;filter:blur(1.5px) brightness(.8) saturate(.7);transform:scale(1.04);transition:filter .35s,transform .35s}
-.strip img:hover,.strip img:focus-visible{filter:none;transform:scale(1.0)}
-@media(hover:none){.strip img{filter:blur(.6px) brightness(.9) saturate(.85)}}
 .card--wide{grid-column:1/-1}
 .incl{background:var(--sp);color:#fff;border-color:var(--sp)}.incl h3{font:600 30px/1.1 "Cormorant Garamond",serif}.incl p{color:#dbe5e0;margin:6px 0 18px}
 .incl__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 22px}
@@ -100,7 +96,7 @@ details{background:#fff;border:1px solid var(--line);border-radius:14px;margin:1
 .weather .src b{background:var(--tint);color:var(--sp);padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
 .bk-hint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7ec;border:1px solid #ecd9bd;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:14.5px}.bk-hint[hidden]{display:none}
 @media(max-width:960px){.grid2{grid-template-columns:1fr}}
-@media(max-width:520px){.card--ph{grid-template-columns:1fr minmax(96px,30%)}.card__txt{padding:20px}}
+
 
 .bk-fb{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;font-size:14px;color:var(--mut)}
 
@@ -127,10 +123,19 @@ details{background:#fff;border:1px solid var(--line);border-radius:14px;margin:1
 .cal__d.full:not(.s):not(.e){color:#b3aea2;text-decoration:line-through}
 #kidsNote{margin:0 0 16px}
 
-.strip img[data-lb="why-food"]{object-position:50% 72%}.strip img[data-lb="why-kitchen"]{object-position:50% 38%}.strip img[data-lb="why-ski"]{object-position:50% 62%}
 
-.strip{contain:size}.strip img{min-height:0}
 
-.strip img[data-lb="why-ski"]{object-position:50% 45%}.strip img[data-lb="why-ski"][data-i="1"]{object-position:50% 18%}#food .mosaic img:nth-child(2){object-position:50% 60%}#food .mosaic img:nth-child(3){object-position:50% 48%}
 
 .mosaic{grid-template-rows:repeat(2,minmax(0,1fr))}.mosaic img{min-height:0}#food .mosaic{aspect-ratio:1/1}
+
+/* --- карточка с одним фото: у текста размыто и прозрачно, к правому краю чётко --- */
+.card--ph{display:block;position:relative;min-height:240px;padding:0;overflow:hidden}
+.card__txt{position:relative;z-index:1;width:55%;padding:26px 0 26px 26px;pointer-events:none}
+.shot{position:absolute;inset:0 0 0 auto;width:56%;padding:0;border:0;background:none;cursor:pointer;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.1) 16%,rgba(0,0,0,.5) 36%,#000 66%);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.1) 16%,rgba(0,0,0,.5) 36%,#000 66%)}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos);transition:transform .6s,opacity .4s}
+.shot .shot__blur{filter:blur(7px);-webkit-mask-image:linear-gradient(90deg,#000 30%,transparent 78%);mask-image:linear-gradient(90deg,#000 30%,transparent 78%)}
+.shot__n{position:absolute;right:14px;bottom:14px;background:rgba(255,255,255,.94);color:var(--ink);border-radius:99px;padding:6px 13px;font:600 13px Manrope;opacity:0;transform:translateY(6px);transition:.3s}
+.shot:hover img,.shot:focus-visible img{transform:scale(1.05)}.shot:hover .shot__blur,.shot:focus-visible .shot__blur{opacity:0}
+.shot:hover .shot__n,.shot:focus-visible .shot__n{opacity:1;transform:none}.shot:focus-visible{outline:3px solid var(--cu);outline-offset:-3px}
+@media(hover:none){.shot__n{opacity:1;transform:none}}
+@media(max-width:520px){.card__txt{width:62%;padding:20px 0 20px 20px}.shot{width:54%}}

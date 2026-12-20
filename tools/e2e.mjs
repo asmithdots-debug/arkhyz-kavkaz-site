@@ -24,12 +24,16 @@ try{
  ok('страница сверху',await J('scrollY')===0);await J(`document.querySelector('#cookieNo').click()`);
  ok('порядок категорий',true,(await J(`[...document.querySelectorAll('.room h3')].map(e=>e.innerText)`)).join(' | '));
  const c0=await cards();ok('цены «от» у всех 6',Object.values(c0).every(x=>/^от [\d ]+ ₽/.test(x)),JSON.stringify(c0));
- await J(`document.querySelectorAll('.room img,.strip img').forEach(i=>i.loading='eager')`);await until(`[...document.querySelectorAll('.room img')].every(i=>i.complete)`,60000);
+ await J(`document.querySelectorAll('.room img,.shot img').forEach(i=>i.loading='eager')`);await until(`[...document.querySelectorAll('.room img')].every(i=>i.complete)`,60000);
  ok('битых фото нет',await J(`[...document.querySelectorAll('.room img')].filter(i=>!i.naturalWidth).length`)===0);
- ok('битых фото в карточках нет',await J(`(async()=>{const a=[...document.querySelectorAll('.strip img,#food img')];a.forEach(i=>i.loading='eager');await Promise.all(a.map(i=>i.decode().catch(()=>0)));return a.filter(i=>!i.naturalWidth).length})()`)===0);
+ ok('битых фото в карточках нет',await J(`(async()=>{const a=[...document.querySelectorAll('.shot img,#food img')];a.forEach(i=>i.loading='eager');await Promise.all(a.map(i=>i.decode().catch(()=>0)));return a.filter(i=>!i.naturalWidth).length})()`)===0);
  const hh=await J(`[...document.querySelectorAll('.card--ph')].map(e=>Math.round(e.offsetHeight))`);ok('карточки не растянуты',Math.max(...hh)<360,hh.join(','));
  const mz=await J(`[...document.querySelectorAll('.mosaic')].map(e=>+(e.scrollHeight/e.offsetWidth).toFixed(2))`);ok('блоки фото не растянуты',Math.max(...mz)<=1.05,mz.join(','));
- await shot('why','#why .grid2');await shot('food','#food');await shot('pool','#pool');await click('#food img');await wait(400);await shot('lb');ok('карусель завтраков открыта',/^1 \/ /.test(await J(`document.querySelector('#lbCnt').textContent`)));await click('.lb__x');
+ await shot('why','#why .grid2');
+ {const n=await J(`document.querySelectorAll('.shot').length`);let good=0;for(let i=1;i<=n;i++){const s=`#why .card--ph:nth-child(${i}) .shot`;await click(s);await wait(200);const x=await J(`document.querySelector('#lbCnt').textContent`),total=+x.split('/')[1];await click('.lb__f');await wait(100);const y=await J(`document.querySelector('#lbCnt').textContent`);if(x.startsWith('1 /')&&total>1&&y.startsWith('2 /'))good++;else console.log(s,x,y);await click('.lb__x')}
+ ok('карусель открывается с каждой карточки',n===6&&good===6,good+' из '+n);}
+ {const q=await J(`(()=>{const e=document.querySelector('#why .card--ph .shot');e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect();return [r.x+r.width*.7,r.y+r.height/2]})()`);await S('Input.dispatchMouseEvent',{type:'mouseMoved',x:q[0],y:q[1]});await until(`getComputedStyle(document.querySelector('#why .card--ph .shot__n')).opacity==='1'`);ok('при наведении фото проясняется',await J(`getComputedStyle(document.querySelector('#why .card--ph .shot__blur')).opacity`)<.1);await shot('hover');await S('Input.dispatchMouseEvent',{type:'mouseMoved',x:5,y:500})}
+await shot('food','#food');await shot('pool','#pool');await click('#food img');await wait(400);await shot('lb');ok('карусель завтраков открыта',/^1 \/ /.test(await J(`document.querySelector('#lbCnt').textContent`)));await click('.lb__x');
  await shot('r1','#rooms .rooms');await shot('r3','#room-standard');
  await click('#range');await until(`!!document.querySelector('[data-d="2026-12-31"]')`);await wait(300);
  ok('31 дек закрыто для заезда',await J(`document.querySelector('[data-d="2026-12-31"]').disabled`));await shot('cal');await click('#range');
@@ -40,7 +44,7 @@ try{
  api=await av('2027-01-14','2027-01-17','3');c=await cards();ok('цены карточек = TravelLine (3 гостя)',Object.keys(c).every(k=>num(c[k])===(api[k]||0)),await J(`document.querySelector('.of__p').innerText.replace(/\\n/g,' ')`));
  await shot('r4','#room-standard');await shot('p1','#booking');
  const none=Object.keys(c).find(k=>!api[k]);if(none){await click(`[data-book="${none}"]`);await until(`!document.querySelector('#cal').hidden`);ok('«Другие даты» открывает календарь',true,none);await click('#range')}
- const yes=Object.keys(api)[0];await click(`[data-book="${yes}"]`);await until(`document.querySelector('#pr-${yes}').classList.contains('pr--hl')`);ok('«Забронировать» ведёт к номеру',true,yes);
+ const yes=Object.keys(api)[0];await click(`[data-book="${yes}"]`);await until(`document.querySelector('#pr-${yes}').classList.contains('pr--hl')`);await until(`(async()=>{const e=document.querySelector('#pr-${yes}'),a=e.getBoundingClientRect();await new Promise(r=>setTimeout(r,250));const b=e.getBoundingClientRect();return a.top===b.top&&b.top>=0&&b.bottom<=innerHeight})()`);ok('«Забронировать» ведёт к номеру',true,yes);
  await click('#range');await click('[data-clear]');await until(`[...document.querySelectorAll('[data-price]')].every(e=>/^от/.test(e.innerText.trim()))`,15000).catch(async e=>{console.log(JSON.stringify(await cards()),await J(`document.querySelector('#range').value+'|'+document.querySelector('#cal').hidden`));throw e});ok('сброс возвращает «от»',true);
  await J(`document.querySelector('#cal').hidden||document.querySelector('#range').click()`);
  await size(390,844,true);await wait(400);ok('нет горизонтальной прокрутки на 390px',await J('document.documentElement.scrollWidth')<=390);await shot('m1','#room-improved');const hm=await J(`[...document.querySelectorAll('.card--ph')].map(e=>Math.round(e.offsetHeight))`);ok('карточки на телефоне не растянуты',Math.max(...hm)<420,hm.join(','));await shot('m2','#why .grid2');await shot('m3','#food');
