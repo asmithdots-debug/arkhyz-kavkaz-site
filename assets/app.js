@@ -152,10 +152,11 @@ function roomPrices(){const N=nights();$$('[data-price]').forEach(el=>{const id=
  btn.textContent='Выбрать даты';btn.dataset.none='';let min=Infinity,first='';
  for(let i=0;i<30;i++){const d=iso(addD(today,i)),x=calData[d]&&calData[d][id];if(x){min=Math.min(min,x);first=first||d}}
  el.innerHTML=first?`<b>от ${money(min)}</b>за ночь, ${first===iso(today)?'есть места на сегодня':'свободно с '+fmt(D(first))}`:''})}
-let lastSync=0;
+let lastSync=0,resync=0;
 async function syncPrices(){lastSync=Date.now();Object.keys(calSeen).forEach(k=>delete calSeen[k]);const m=new Date(today.getFullYear(),today.getMonth(),1);
  await Promise.all([loadCal(m),st.a&&st.b?prices(true):0]);roomPrices();
- if(calSeen[iso(m)])$('#priceStamp').textContent='Цены и наличие обновлены в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' по данным TravelLine.'}
+ if(calSeen[iso(m)])$('#priceStamp').textContent='Цены и наличие обновлены в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' по данным TravelLine.';
+ else{clearTimeout(resync);resync=setTimeout(syncPrices,20000)}}
 setInterval(()=>{if(!document.hidden)syncPrices()},TTL);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSync>TTL)syncPrices()});
 let tlLoaded=false,tlRoom='';
