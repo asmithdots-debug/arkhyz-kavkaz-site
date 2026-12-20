@@ -61,7 +61,7 @@ cal.addEventListener('click',e=>{e.stopPropagation();const t=e.target;
  if('close' in t.dataset){closeCal();return}
  const ds=t.dataset.d;if(!ds)return;const d=D(ds);
  if(!st.a||st.b||d<=st.a){st={a:d,b:null};render()}
- else{st.b=d;inp.value=fmt(st.a)+' — '+fmt(st.b)+' · '+nights()+' '+plural(nights(),'ночь','ночи','ночей');render();setTimeout(closeCal,180);goal('dates_selected');weather();hint()}});
+ else{st.b=d;inp.value=fmt(st.a)+' — '+fmt(st.b)+' · '+nights()+' '+plural(nights(),'ночь','ночи','ночей');render();setTimeout(closeCal,180);goal('dates_selected');weather();hint();prices()}});
 window.addEventListener('resize',()=>{if(!cal.hidden)render()});
 /* ---- погода: MET Norway (прогноз до ~9 дней) + климатическая норма (NASA POWER) ---- */
 const EM=s=>{s=s.replace(/_(day|night|polartwilight)$/,'');if(/thunder/.test(s))return['⛈','гроза'];if(/snow/.test(s))return['❄️','снег'];if(/sleet/.test(s))return['🌨','мокрый снег'];if(/rain/.test(s))return[/heavy/.test(s)?'🌧':'🌦','дождь'];if(/fog/.test(s))return['🌫','туман'];if(s==='clearsky')return['☀️','ясно'];if(s==='fair')return['🌤','малооблачно'];if(s==='partlycloudy')return['⛅','переменная облачность'];if(s==='cloudy')return['☁️','пасмурно'];return['·','']};
@@ -93,11 +93,46 @@ async function weather(){ if(!st.a||!st.b)return; const tok=++wTok;
   goal('weather_shown');
  }catch(e){ if(tok===wTok) W.innerHTML=`<h4>Погода в Архызе</h4><div class="src"><b>Яндекс Погода</b> <a href="${YLINK}" target="_blank" rel="noopener">Открыть прогноз на сайте Яндекс Погоды</a></div>`; } }
 /* ---- TravelLine: грузим при подходе к блоку, без автопрокрутки ---- */
+
+/* ---- цены и наличие из API TravelLine (тот же источник, что у виджета отеля) ---- */
+const TLAPI='https://ru-ibe.tlintegration.ru/ApiWebDistribution/BookingForm/';
+const money=n=>Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g,' ')+' ₽';
+let hotelInfo=null,pTok=0,lastPrices=null,wantRoom='';
+async function getInfo(){ if(hotelInfo)return hotelInfo;
+ const u=new URL(TLAPI+'hotel_info');u.searchParams.set('hotels[0].code',C.tlProvider);u.searchParams.set('language','ru-RU');
+ const j=await (await fetch(u)).json();const h=j.hotels[0];hotelInfo={rooms:{},plans:{}};
+ h.room_types.forEach(r=>hotelInfo.rooms[r.code]=r);(h.rate_plans||[]).forEach(r=>hotelInfo.plans[r.code]=r);return hotelInfo }
+function bookUrl(room,plan){const p=new URLSearchParams();if(st.a&&st.b){p.set('date',iso(st.a));p.set('nights',nights())}p.set('adults',ad.value);if(room)p.set('room-type',room);if(plan)p.set('special-offer',plan);return C.bookingFallback+'?'+p}
+const PR=$('#prices');
+function prMsg(h){PR.innerHTML=`<div class="pr-msg">${h}</div>`}
+async function prices(){ if(!st.a||!st.b)return; const tok=++pTok;
+ PR.innerHTML='<div class="pr-load"></div><div class="pr-load"></div>';
+ try{ const info=await getInfo();
+  const u=new URL(TLAPI+'hotel_availability');const q=u.searchParams;
+  q.set('criterions[0].hotels[0].code',C.tlProvider);q.set('criterions[0].dates',iso(st.a)+';'+iso(st.b));q.set('criterions[0].adults',ad.value);q.set('criterions[0].min_room_type_availability','1');
+  q.set('include_rates','true');q.set('language','ru-RU');q.set('currency','RUB');
+  const r=await (await fetch(u)).json(); if(tok!==pTok)return;
+  const stays=r.room_stays||[];
+  if(!stays.length){ const e=(r.errors||[])[0];
+   prMsg(e&&/date/i.test(e.message||'')?'Эти даты недоступны для бронирования онлайн. Выберите другие или <a href="tel:+79289228444">позвоните нам</a>.':`На ${fmt(st.a)} — ${fmt(st.b)} (${nights()} ${plural(nights(),'ночь','ночи','ночей')}) нет свободных номеров для ${ad.value} гост${ad.value==='1'?'я':'ей'}. Попробуйте другие даты или <a href="tel:+79289228444">позвоните нам</a>: подскажем варианты.`);
+   goal('prices_none');return }
+  const by={};stays.forEach(s=>{const code=s.room_types[0].code;(by[code]=by[code]||{code,left:s.room_types[0].limited_inventory_count,offers:[]});
+   const rp=s.rate_plans[0]||{},cg=rp.cancel_penalty_group||{};
+   by[code].offers.push({plan:rp.code,price:s.total.price_after_tax,free:!!cg.free_cancellation,deadline:cg.free_cancellation_deadline_date,desc:cg.description||''})});
+  const list=Object.values(by).map(x=>{x.offers.sort((a,b)=>a.price-b.price);x.min=x.offers[0].price;return x}).sort((a,b)=>a.min-b.min);
+  const N=nights(),dm=s=>{const d=new Date(s.replace(' ','T'));d.setHours(d.getHours()+3);return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})};
+  PR.innerHTML=`<div class="pr-head"><span>Свободно на <b>${fmt(st.a)} — ${fmt(st.b)}</b> · ${N} ${plural(N,'ночь','ночи','ночей')} · ${ad.value} гост${ad.value==='1'?'ь':'я'}</span><span>Заезд с 14:00, выезд до 12:00. Завтрак и бассейн входят в стоимость.</span></div>`+
+  list.map(x=>{const rm=info.rooms[x.code]||{},site=S.rooms[x.code]||[],img=site[0],area=rm.size&&rm.size.value;
+   return `<article class="pr" id="pr-${x.code}"><div>${img?`<img src="assets/img/${img}.webp" alt="${(rm.name||'').replace(/"/g,'')}" loading="lazy" data-lb="${site[1]}" data-i="0">`:''}</div><div class="pr__b"><h3>${rm.name||'Номер'}</h3><p class="pr__m">${area?area+' м² · ':''}до 3 мест${x.left&&x.left<=3?`<span class="pr__left">Осталось: ${x.left}</span>`:''}</p>`+
+   x.offers.map(o=>{const pl=info.plans[o.plan]||{};return `<div class="of"><div class="of__t"><b>${pl.name||'Тариф'}</b><span class="${o.free?'of__ok':''}">${o.free&&o.deadline?'Бесплатная отмена до '+dm(o.deadline):(o.desc||'').slice(0,110)}</span></div><div class="of__p"><b>${money(o.price)}</b><span>за ${N} ${plural(N,'ночь','ночи','ночей')} · ${money(o.price/N)} за ночь</span></div><a class="btn btn--sm" href="${bookUrl(x.code,o.plan)}" target="_blank" rel="noopener" data-goal="book_offer">Забронировать</a></div>`}).join('')+`</div></article>`}).join('');
+  goal('prices_shown',{rooms:list.length});
+  if(wantRoom){const el=$('#pr-'+wantRoom);if(el){el.classList.add('pr--hl');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),150)}wantRoom=''}
+ }catch(e){ if(tok===pTok) prMsg(`Не удалось загрузить цены. <a href="${bookUrl()}" target="_blank" rel="noopener">Посмотреть цены на сайте отеля</a> или <a href="tel:+79289228444">позвоните нам</a>.`) } }
 let tlLoaded=false,tlRoom='';
 let embKey='';
 function tlKey(){const o=tlOpts();return [o.date||'',o.nights||'',o.roomType||'',ad.value].join('|')}
 function tlOpts(){const o={};if(st.a&&st.b){o.date=iso(st.a);o.nights=nights()}if(tlRoom)o.roomType=tlRoom;return o}
-function loadTL(){ if(tlLoaded||/notl/.test(location.search))return; tlLoaded=true;embKey=tlKey();
+function loadTL(){ if(!C.useTLWidget||tlLoaded||/notl/.test(location.search))return; tlLoaded=true;embKey=tlKey();
  (function(w){const q=[['setContext',C.tlContext,'ru'],['embed','booking-form',{provider:C.tlProvider,container:'tl-booking-form',adults:ad.value||'2',language:'ru',currency:'RUB',accommodationMode:'auto',autoScroll:'none',source:'landing',defaultCitizenship:'RUS',...tlOpts(),onBookingSuccess:()=>goal('booking_success')}]];
   const h=['ru-ibe.tlintegration.ru','ibe.tlintegration.ru','ibe.tlintegration.com'];const t=w.travelline=w.travelline||{},ti=t.integration=t.integration||{};ti.__cq=ti.__cq?ti.__cq.concat(q):q;
   if(!ti.__loader){ti.__loader=true;const d=w.document,c=d.head;(function l(h){if(!h.length)return;const s=d.createElement('script');s.async=true;s.src='https://'+h[0]+'/integration/loader.js';s.onerror=()=>{c.removeChild(s);l(h.slice(1))};c.appendChild(s)})(h)}})(window);
@@ -106,21 +141,24 @@ function loadTL(){ if(tlLoaded||/notl/.test(location.search))return; tlLoaded=tr
  const guard=setInterval(()=>{if(!touched&&Math.abs(window.scrollY-y0)>300&&!location.hash&&!sessionStorage.getItem('tl-go')){window.scrollTo(0,y0)}},150);setTimeout(()=>clearInterval(guard),12000);}
 
 /* Если форма уже загружена с другими параметрами — безопасно пересоздаём её перезагрузкой страницы с параметрами в адресе */
-function syncTL(force){ if(!tlLoaded){loadTL();return}
+function syncTL(force){ if(!C.useTLWidget)return; if(!tlLoaded){loadTL();return}
  if(tlKey()===embKey&&!force)return;
  const p=new URLSearchParams(),o=tlOpts();if(o.date){p.set('date',o.date);p.set('nights',o.nights)}p.set('adults',ad.value);if(tlRoom)p.set('room-type',tlRoom);
  location.href=location.pathname+'?'+p+'#booking'}
 (function restore(){const q=new URLSearchParams(location.search),d=q.get('date'),n=+q.get('nights');
  if(q.get('adults')&&['1','2','3'].includes(q.get('adults')))ad.value=q.get('adults');
  if(q.get('room-type'))tlRoom=q.get('room-type');
- if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&n>0){st={a:D(d),b:addD(D(d),n)};view=new Date(st.a.getFullYear(),st.a.getMonth(),1);inp.value=fmt(st.a)+' — '+fmt(st.b)+' · '+nights()+' '+plural(nights(),'ночь','ночи','ночей');weather();hint()}})();
+ if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&n>0){st={a:D(d),b:addD(D(d),n)};view=new Date(st.a.getFullYear(),st.a.getMonth(),1);inp.value=fmt(st.a)+' — '+fmt(st.b)+' · '+nights()+' '+plural(nights(),'ночь','ночи','ночей');weather();hint();prices()}})();
 new IntersectionObserver((en,ob)=>{if(en.some(x=>x.isIntersecting)){loadTL();ob.disconnect()}},{rootMargin:'700px 0px'}).observe($('#booking'));
 function fb(){const p=new URLSearchParams();if(st.a&&st.b){p.set('date',iso(st.a));p.set('nights',nights())}p.set('adults',ad.value);if(tlRoom)p.set('room-type',tlRoom);const u=C.bookingFallback+'?'+p;$$('.js-bookfb').forEach(a=>a.href=u)}
-function hint(){const h=$('#bkHint');if(!st.a||!st.b){h.hidden=true;fb();return}
- h.hidden=false;h.innerHTML=`<span>📅 Цены на ваши даты: <b>${fmt(st.a)} — ${fmt(st.b)}</b> (${nights()} ${plural(nights(),'ночь','ночи','ночей')}), гостей: <b>${ad.value}</b>.${tlRoom?' <a href="#booking" data-allrooms>Показать все номера</a>':''}</span> <a class="btn btn--sm btn--ghost js-bookfb" href="#" target="_blank" rel="noopener" data-goal="book_fallback">Открыть на сайте отеля</a>`;fb()}
+function hint(){const h=$('#bkHint');h.hidden=true;fb()}
 function goBook(){sessionStorage.setItem('tl-go','1');syncTL(false);$('#booking').scrollIntoView({behavior:'smooth'});setTimeout(()=>sessionStorage.removeItem('tl-go'),4000)}
-ad.addEventListener('change',hint);
+ad.addEventListener('change',()=>{hint();prices()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-allrooms]')){e.preventDefault();tlRoom='';hint();syncTL(true)}});
 $('#search').addEventListener('submit',e=>{e.preventDefault();if(!st.a||!st.b){openCal();return}goal('search_dates',{adults:ad.value});hint();goBook()});
-document.addEventListener('click',e=>{const a=e.target.closest('a[href="#booking"]');if(a){sessionStorage.setItem('tl-go','1');if(a.dataset.book){tlRoom=a.dataset.book;fb()}if(a.dataset.book){hint()}syncTL(false);setTimeout(()=>sessionStorage.removeItem('tl-go'),4000)}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="#booking"]');if(!a)return;
+ if(a.dataset.book){tlRoom=a.dataset.book;wantRoom=a.dataset.book;
+  if(!(st.a&&st.b)){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});setTimeout(openCal,450);return}
+  const el=$('#pr-'+wantRoom);if(el){el.classList.add('pr--hl');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),400);wantRoom=''}}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-opencal]')){window.scrollTo({top:0,behavior:'smooth'});setTimeout(openCal,450)}});
 })();

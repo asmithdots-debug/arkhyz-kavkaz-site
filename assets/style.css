@@ -103,3 +103,18 @@ details{background:#fff;border:1px solid var(--line);border-radius:14px;margin:1
 @media(max-width:520px){.card--ph{grid-template-columns:1fr minmax(96px,30%)}.card__txt{padding:20px}}
 
 .bk-fb{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;font-size:14px;color:var(--mut)}
+
+/* --- цены из TravelLine --- */
+.prices{display:grid;gap:16px}
+.pr-empty,.pr-msg{background:#fff;border:1px dashed #cfc8b8;border-radius:var(--r);padding:34px 24px;text-align:center}.pr-empty p,.pr-msg p{margin:0 0 16px;color:var(--mut)}.pr-msg p:last-child{margin:0}
+.pr-load{height:150px;border-radius:var(--r);background:linear-gradient(90deg,#efebe2 25%,#f8f5ee 50%,#efebe2 75%);background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.pr-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;align-items:baseline;color:var(--mut);font-size:14px}.pr-head b{color:var(--ink)}
+.pr{display:grid;grid-template-columns:260px 1fr;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.pr img{width:100%;height:100%;min-height:200px;object-fit:cover;cursor:zoom-in}
+.pr__b{padding:18px 22px}.pr__b h3{font:600 26px/1.1 "Cormorant Garamond",serif;margin:0 0 4px}.pr__m{color:var(--mut);font-size:13.5px;margin:0 0 12px}.pr__left{display:inline-block;margin-left:8px;color:#a4551d;font-weight:600}
+.of{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.of__t b{display:block;font-size:15px}.of__t span{font-size:12.5px;color:var(--mut)}.of__ok{color:#2a6b45!important}
+.of__p{text-align:right}.of__p b{font:600 26px "Cormorant Garamond",serif;display:block;line-height:1}.of__p span{font-size:12.5px;color:var(--mut)}
+.of .btn{white-space:nowrap}
+.pr--hl{outline:3px solid var(--cu)}
+@media(max-width:760px){.pr{grid-template-columns:1fr}.pr img{height:190px;min-height:0}.of__p{text-align:left}}
