@@ -4,8 +4,8 @@ const URL0=process.argv[2],OUT=process.argv[3]||'shots';const prof=fs.mkdtempSyn
 const ch=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--remote-debugging-port=0','--user-data-dir='+prof,'--no-first-run','about:blank'],{stdio:'ignore'});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));let port;for(let i=0;i<450&&!port;i++){try{port=fs.readFileSync(prof+'/DevToolsActivePort','utf8').split('\n')[0]}catch{await wait(100)}}
 const tab=(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t=>t.type==='page');
-const ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const P={},errs=[];
-ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id&&P[d.id]){P[d.id](d.result||d);delete P[d.id]}if(d.method==='Runtime.exceptionThrown')errs.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text)};
+const ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const P={},R={},errs=[];
+ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id&&P[d.id]){P[d.id](d.result||d);delete P[d.id]}if(d.method==='Network.requestWillBeSent')R[d.params.requestId]=d.params.request.url.split('?')[0];if(d.method==='Network.loadingFailed')console.log('сеть:',d.params.errorText,R[d.params.requestId]);if(d.method==='Runtime.exceptionThrown')errs.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text)};
 const S=(method,params={})=>new Promise(r=>{P[++id]=r;ws.send(JSON.stringify({id,method,params}))});
 const J=async e=>{const r=await S('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value};
 const until=async(e,ms=20000)=>{const t=Date.now();while(Date.now()-t<ms){if(await J(e))return true;await wait(100)}throw Error('таймаут: '+e)};
@@ -17,7 +17,7 @@ const av=async(a,b,n)=>{const u=new URL('https://ru-ibe.tlintegration.ru/ApiWebD
 const cards=()=>J(`Object.fromEntries([...document.querySelectorAll('[data-price]')].map(e=>[e.dataset.price,e.innerText.replace(/\\s+/g,' ')]))`);
 const pick=async(a,b)=>{await click('#range');await until(`!document.querySelector('#cal').hidden`);for(let i=0;i<14&&!await J(`!!document.querySelector('[data-d="${a}"]')`);i++)await click('[data-nav="1"]');await until(`!document.querySelector('[data-d="${a}"]').disabled`);await click(`[data-d="${a}"]`);ok('календарь открыт после первой даты',await J(`!document.querySelector('#cal').hidden`));await click(`[data-d="${b}"]`);await until(`!document.querySelector('.pr-load')&&!!document.querySelector('#prices article,#prices .pr-msg')`)};
 try{
- await S('Runtime.enable');await S('Page.enable');await size(1440,1000,false);await S('Page.navigate',{url:URL0});
+ await S('Network.enable');await S('Runtime.enable');await S('Page.enable');await size(1440,1000,false);await S('Page.navigate',{url:URL0});
  const T0=Date.now(),sec=()=>((Date.now()-T0)/1000).toFixed(1)+'с';
  await until(`/обновлены/.test(document.querySelector('#priceStamp')?.textContent||'')`,90000);console.log('цены появились за',sec());
  await until(`document.readyState==='complete'`,90000);console.log('страница загружена за',sec());
@@ -26,6 +26,8 @@ try{
  const c0=await cards();ok('цены «от» у всех 6',Object.values(c0).every(x=>/^от [\d ]+ ₽/.test(x)),JSON.stringify(c0));
  await J(`document.querySelectorAll('.room img,.strip img').forEach(i=>i.loading='eager')`);await until(`[...document.querySelectorAll('.room img')].every(i=>i.complete)`,60000);
  ok('битых фото нет',await J(`[...document.querySelectorAll('.room img')].filter(i=>!i.naturalWidth).length`)===0);
+ ok('битых фото в карточках нет',await J(`(async()=>{const a=[...document.querySelectorAll('.strip img,#food img')];a.forEach(i=>i.loading='eager');await Promise.all(a.map(i=>i.decode().catch(()=>0)));return a.filter(i=>!i.naturalWidth).length})()`)===0);
+ await shot('why','#why .grid2');await shot('food','#food');await click('#food img');await wait(400);await shot('lb');ok('карусель завтраков открыта',/^1 \/ /.test(await J(`document.querySelector('#lbCnt').textContent`)));await click('.lb__x');
  await shot('r1','#rooms .rooms');await shot('r3','#room-standard');
  await click('#range');await until(`!!document.querySelector('[data-d="2026-12-31"]')`);await wait(300);
  ok('31 дек закрыто для заезда',await J(`document.querySelector('[data-d="2026-12-31"]').disabled`));await shot('cal');await click('#range');
@@ -40,6 +42,7 @@ try{
  await click('#range');await click('[data-clear]');ok('сброс возвращает «от»',Object.values(await cards()).every(x=>/^от/.test(x)));
  await J(`document.querySelector('#cal').hidden||document.querySelector('#range').click()`);
  await size(390,844,true);await wait(400);ok('нет горизонтальной прокрутки на 390px',await J('document.documentElement.scrollWidth')<=390);await shot('m1','#room-improved');
+ await S('Network.setBlockedURLs',{urls:['*room_type_availability_2*']});await S('Page.navigate',{url:URL0+'?retry'});await until(`location.search==='?retry'&&document.readyState!=='loading'&&performance.getEntriesByType('resource').some(r=>r.name.includes('room_type_availability_2'))`,60000);await S('Network.setBlockedURLs',{urls:[]});await until(`/обновлены/.test(document.querySelector('#priceStamp').textContent)`,60000);ok('после сбоя TravelLine цены догружаются сами',true);
  ok('ошибок JS нет',!errs.length,errs.join('; '));
 }catch(e){bad++;console.log(await J(`JSON.stringify({rs:document.readyState,stamp:document.querySelector('#priceStamp')?.textContent,slow:performance.getEntriesByType('resource').filter(r=>r.duration>3000).map(r=>r.name.split('?')[0].slice(-60)+' '+Math.round(r.duration))})`).catch(()=>''));console.log('FAIL',e.message,errs.join('; '))}
 ws.close();ch.kill();console.log(bad?`ПРОБЛЕМ: ${bad}`:'ВСЁ ПРОШЛО');process.exit(bad?1:0);

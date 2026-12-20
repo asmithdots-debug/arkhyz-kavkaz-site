@@ -32,7 +32,7 @@ def room_html(r):
 gal={r["id"]:r["imgs"] for r in ROOMS}
 gal["pool"]=["fa-2","fa-1","fa-11","fa-5","fa-0"]
 gal["hotel"]=["fa-0","fa-3","fa-7","fa-6","fa-9","fa-8"]
-gal["cafe"]=["ba-6","ba-7","ba-8","ba-9","ba-10","ba-4","ba-5"]
+gal["cafe"]=["food-0","food-1","food-2","food-3","food-4","ba-6","ba-7","ba-8","ba-9","ba-10","ba-4","ba-5"]
 
 SCROLLJS="<script>try{history.scrollRestoration='manual'}catch(e){}(function(){var h=!!location.hash,t=false,s=Date.now();function top(){if(!h&&!t&&Date.now()-s<6000&&window.scrollY>0)window.scrollTo({top:0,behavior:'instant'})}['wheel','touchstart','keydown','mousedown'].forEach(function(e){addEventListener(e,function(){t=true},{passive:true,once:true})});addEventListener('scroll',top,{passive:true});addEventListener('pageshow',top);addEventListener('load',function(){top();setTimeout(top,300);setTimeout(top,1200)})})()</script>"
 import os as _os
@@ -43,10 +43,10 @@ def _have(prefix):
     return out
 WHYCARDS=[
  ("♨","Бассейн с подогревом","Открытый, круглогодичный, 13×7 м. Зимой вода 36 °C: после лыж или прогулки — прямо в горы под небо.","why-pool",["fa-2","fa-1","fa-11","fa-5","fa-0","fa-3"]),
- ("☕","Завтраки каждое утро","Комплексные завтраки с 07:30 до 10:00 в панорамном кафе на верхнем этаже с видом на хребет.","why-food",["ba-6","ba-4","ba-9","ba-7","ba-8","ba-10"]),
+ ("☕","Завтраки каждое утро","Комплексные завтраки с 07:30 до 10:00 в панорамном кафе на верхнем этаже с видом на хребет.","why-food",["food-0","food-1","food-2","food-3","food-4","ba-6","ba-9"]),
  ("⌂","В центре Архыза","Магазины, рынок, кафе, тропы к озёрам и река рядом. До канатных дорог Романтика — около 15 минут на машине.","why-center",["fa-7","ba-0","fa-10","ba-1","ba-3","fa-4"]),
  ("⛷","Для лыжников","Сушилка для горнолыжного снаряжения и обуви: утром всё сухое и тёплое.","why-ski",_have("dryer")),
- ("🍳","Кухня самообслуживания","Кухня для гостей, оборудована для самостоятельного приготовления еды: холодильник, микроволновка, столы.","why-kitchen",_have("kitchen")),
+ ("🍳","Кухня самообслуживания","Готовьте сами, когда захочется: плита, холодильники, микроволновка, посуда и большие столы для компании.","why-kitchen",_have("kitchen")),
  ("P","Парковка бесплатно","На территории отеля, под видеонаблюдением. Бронировать место заранее не нужно.","why-park",["fa-9","fa-6","fa-0"]),
 ]
 def _card(ic,title,text,key,imgs):
@@ -72,7 +72,7 @@ HTML=f'''<!DOCTYPE html>
 <meta property="og:image" content="assets/img/hero-poster.jpg"><meta property="og:locale" content="ru_RU">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Manrope-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=12">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"Hotel","name":"Отель «Кавказ»","image":"assets/img/hero-poster.jpg","telephone":"+7 928-922-84-44","email":"89289228444@mail.ru","address":{"@type":"PostalAddress","streetAddress":"улица Хубиева, 3А","addressLocality":"село Архыз","addressRegion":"Карачаево-Черкесская Республика","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":43.3344784,"longitude":41.1653976},"checkinTime":"14:00","checkoutTime":"12:00","numberOfRooms":32,"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Открытый бассейн с подогревом","value":True},{"@type":"LocationFeatureSpecification","name":"Завтрак включён","value":True},{"@type":"LocationFeatureSpecification","name":"Бесплатная парковка","value":True},{"@type":"LocationFeatureSpecification","name":"Wi-Fi","value":True}]},ensure_ascii=False)}</script>
 </head><body>
 <header class="top" id="top"><div class="wrap top__in">
@@ -105,8 +105,8 @@ HTML=f'''<!DOCTYPE html>
 <a class="btn" href="#booking" data-goal="book_click">Забронировать</a></div>
 <div class="mosaic" data-gal="pool"><img src="assets/img/fa-2.webp" alt="Бассейн отеля Кавказ вечером" loading="lazy" data-lb="pool" data-i="0"><img src="assets/img/fa-1.webp" alt="Отель Кавказ вечером" loading="lazy" data-lb="pool" data-i="1"><img src="assets/img/fa-11.webp" alt="Бассейн сверху" loading="lazy" data-lb="pool" data-i="2"></div></div></section>
 
-<section class="sec sec--tint" id="food"><div class="wrap split split--rev"><div class="mosaic mosaic--2" data-gal="cafe"><img src="assets/img/ba-6.webp" alt="Панорамное кафе отеля" loading="lazy" data-lb="cafe" data-i="0"><img src="assets/img/ba-9.webp" alt="Зал завтраков" loading="lazy" data-lb="cafe" data-i="3"></div>
-<div class="split__txt"><h2>Завтраки с видом на горы</h2><p>Комплексные завтраки каждое утро с 07:30 до 10:00 — каши, омлет или яичница, сосиски, свежие овощи, сырники или запеканка, кофе и чай. Гости отдельно хвалят их в отзывах.</p>
+<section class="sec sec--tint" id="food"><div class="wrap split split--rev"><div class="mosaic mosaic--2" data-gal="cafe"><img src="assets/img/food-0.webp" alt="Завтрак в отеле: сырники со сметаной, омлет, фрукты" loading="lazy" data-lb="cafe" data-i="0"><img src="assets/img/food-1.webp" alt="Завтрак у панорамного окна с видом на заснеженную гору" loading="lazy" data-lb="cafe" data-i="1"></div>
+<div class="split__txt"><h2>Завтраки с видом на горы</h2><p>Комплексные завтраки каждое утро с 07:30 до 10:00 — каши, омлет или яичница, сосиски, овощи и фрукты, сырники, блинчики или запеканка, кофе и чай. Гости отдельно хвалят их в отзывах.</p>
 <p>Зал на верхнем этаже с панорамными окнами. Для самостоятельной готовки есть кухня общего пользования и мангальная зона.</p></div></div></section>
 
 
@@ -168,7 +168,7 @@ HTML=f'''<!DOCTYPE html>
 <div class="cookie" id="cookie" hidden><p>Мы используем файлы cookie и сервис Яндекс Метрика, чтобы сайт работал лучше. Продолжая пользоваться сайтом, вы соглашаетесь с <a href="privacy.html">политикой обработки данных</a>.</p><div><button class="btn btn--sm" id="cookieOk">Принять</button> <button class="btn btn--sm btn--ghost" id="cookieNo">Только необходимые</button></div></div>
 <div class="lb" id="lb" hidden><button class="lb__x" aria-label="Закрыть">×</button><button class="lb__n lb__p" aria-label="Назад">‹</button><img id="lbImg" alt=""><button class="lb__n lb__f" aria-label="Вперёд">›</button><span id="lbCnt"></span></div>
 <script>window.SITE={json.dumps(dict(gal=gal,rooms={str(r['tl']):[r['imgs'][0],r['id']] for r in ROOMS},hotelLat=43.3344784,hotelLon=41.1653976),ensure_ascii=False)};</script>
-<script src="assets/config.js?v=10"></script><script src="assets/app.js?v=10"></script>
+<script src="assets/config.js?v=12"></script><script src="assets/app.js?v=12"></script>
 </body></html>'''
 open(f"{OUT}/index.html","w",encoding="utf-8").write(HTML)
 print(len(HTML))

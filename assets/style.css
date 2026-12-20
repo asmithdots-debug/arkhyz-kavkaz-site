@@ -126,3 +126,5 @@ details{background:#fff;border:1px solid var(--line);border-radius:14px;margin:1
 .room__cta{justify-content:space-between}.room__price{min-height:46px;font-size:13px;color:var(--mut);line-height:1.35}.room__price:empty{display:none}.room__price b{display:block;color:var(--ink);font:600 28px/1.1 "Cormorant Garamond",serif}
 .cal__d.full:not(.s):not(.e){color:#b3aea2;text-decoration:line-through}
 #kidsNote{margin:0 0 16px}
+
+.strip img[data-lb="why-food"]{object-position:50% 72%}.strip img[data-lb="why-kitchen"]{object-position:50% 38%}.strip img[data-lb="why-ski"]{object-position:50% 62%}

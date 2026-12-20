@@ -66,11 +66,14 @@ window.addEventListener('resize',()=>{if(!cal.hidden)render()});
 /* ---- живой календарь TravelLine: цена и наличие каждой категории по дням ---- */
 const TLCAL='https://ru-ibe.tlintegration.ru/ApiWebDistribution/AvailabilityCalendar/room_type_availability_2',TTL=5*6e4;
 const calData={},calSeen={},calBusy={};
+/* запрос к TravelLine: не дольше 12 секунд, до трёх попыток */
+async function tl(u){for(let n=1;;n++){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}catch(e){if(n>=3)throw e;await new Promise(r=>setTimeout(r,n*700))}finally{clearTimeout(t)}}}
 /* берём два месяца, начиная с показанного; данные старше 5 минут запрашиваем заново */
 function loadCal(from){const m=from||view,a=m<today?today:m,b=new Date(m.getFullYear(),m.getMonth()+2,0),k=iso(m);
  if(calBusy[k])return calBusy[k];if(calSeen[k]&&Date.now()-calSeen[k]<TTL)return Promise.resolve();
  const u=new URL(TLCAL);u.searchParams.set('hotel',C.tlProvider);u.searchParams.set('start_date',iso(a));u.searchParams.set('end_date',iso(b));u.searchParams.set('currency','RUB');
- return calBusy[k]=fetch(u).then(r=>r.json()).then(j=>{if(!Array.isArray(j.room_type_availability)||!j.room_type_availability.length)return;
+ return calBusy[k]=tl(u).then(j=>{if(!Array.isArray(j.room_type_availability)||!j.room_type_availability.length)return;
   for(let d=new Date(a);d<=b;d=addD(d,1))calData[iso(d)]={};
   j.room_type_availability.forEach(r=>r.availability_date.forEach(x=>{const d=x.period.start_date.slice(0,10);if(x.is_available&&x.price&&calData[d]){const p=x.price.price_after_tax,o=calData[d][r.id_room_type];calData[d][r.id_room_type]=o?Math.min(o,p):p}}));
   calSeen[k]=Date.now();if(!cal.hidden)render()}).catch(()=>{}).finally(()=>{delete calBusy[k]})}
@@ -112,7 +115,7 @@ const money=n=>Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g,' ')+' �
 let hotelInfo=null,pTok=0,stayPrices=null,wantRoom='';
 async function getInfo(){ if(hotelInfo)return hotelInfo;
  const u=new URL(TLAPI+'hotel_info');u.searchParams.set('hotels[0].code',C.tlProvider);u.searchParams.set('language','ru-RU');
- const j=await (await fetch(u)).json();const h=j.hotels[0];hotelInfo={rooms:{},plans:{}};
+ const j=await tl(u);const h=j.hotels[0];hotelInfo={rooms:{},plans:{}};
  h.room_types.forEach(r=>hotelInfo.rooms[r.code]=r);(h.rate_plans||[]).forEach(r=>hotelInfo.plans[r.code]=r);return hotelInfo }
 function bookUrl(room,plan){const p=new URLSearchParams();if(st.a&&st.b){p.set('date',iso(st.a));p.set('nights',nights())}p.set('adults',ad.value);if(room)p.set('room-type',room);if(plan)p.set('special-offer',plan);return C.bookingFallback+'?'+p}
 const PR=$('#prices'),prEmpty=PR.innerHTML;
@@ -124,7 +127,7 @@ async function prices(quiet){ if(!st.a||!st.b)return; const tok=++pTok;
   const u=new URL(TLAPI+'hotel_availability');const q=u.searchParams;
   q.set('criterions[0].hotels[0].code',C.tlProvider);q.set('criterions[0].dates',iso(st.a)+';'+iso(st.b));q.set('criterions[0].adults',ad.value);q.set('criterions[0].min_room_type_availability','1');
   q.set('include_rates','true');q.set('language','ru-RU');q.set('currency','RUB');
-  const r=await (await fetch(u)).json(); if(tok!==pTok)return;
+  const r=await tl(u); if(tok!==pTok)return;
   const stays=r.room_stays||[];if(!r.room_stays)throw 0;stayPrices={};stays.forEach(s=>{const c=s.room_types[0].code,v=s.total.price_after_tax;stayPrices[c]=Math.min(stayPrices[c]||Infinity,v)});roomPrices();
   const closed=[];for(let d=new Date(st.a);d<st.b;d=addD(d,1))if(isFull(d))closed.push(fmt(d));
   if(!stays.length){ const e=(r.errors||[])[0];
