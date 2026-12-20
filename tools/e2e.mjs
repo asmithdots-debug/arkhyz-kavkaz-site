@@ -18,7 +18,9 @@ const cards=()=>J(`Object.fromEntries([...document.querySelectorAll('[data-price
 const pick=async(a,b)=>{await click('#range');await until(`!document.querySelector('#cal').hidden`);for(let i=0;i<14&&!await J(`!!document.querySelector('[data-d="${a}"]')`);i++)await click('[data-nav="1"]');await until(`!document.querySelector('[data-d="${a}"]').disabled`);await click(`[data-d="${a}"]`);ok('календарь открыт после первой даты',await J(`!document.querySelector('#cal').hidden`));await click(`[data-d="${b}"]`);await until(`!document.querySelector('.pr-load')&&!!document.querySelector('#prices article,#prices .pr-msg')`)};
 try{
  await S('Runtime.enable');await S('Page.enable');await size(1440,1000,false);await S('Page.navigate',{url:URL0});
- await until(`document.readyState==='complete'&&/обновлены/.test(document.querySelector('#priceStamp')?.textContent||'')`);
+ const T0=Date.now(),sec=()=>((Date.now()-T0)/1000).toFixed(1)+'с';
+ await until(`/обновлены/.test(document.querySelector('#priceStamp')?.textContent||'')`,90000);console.log('цены появились за',sec());
+ await until(`document.readyState==='complete'`,90000);console.log('страница загружена за',sec());
  ok('страница сверху',await J('scrollY')===0);await J(`document.querySelector('#cookieNo').click()`);
  ok('порядок категорий',true,(await J(`[...document.querySelectorAll('.room h3')].map(e=>e.innerText)`)).join(' | '));
  const c0=await cards();ok('цены «от» у всех 6',Object.values(c0).every(x=>/^от [\d ]+ ₽/.test(x)),JSON.stringify(c0));
@@ -39,5 +41,5 @@ try{
  await J(`document.querySelector('#cal').hidden||document.querySelector('#range').click()`);
  await size(390,844,true);await wait(400);ok('нет горизонтальной прокрутки на 390px',await J('document.documentElement.scrollWidth')<=390);await shot('m1','#room-improved');
  ok('ошибок JS нет',!errs.length,errs.join('; '));
-}catch(e){bad++;console.log('FAIL',e.message,errs.join('; '))}
+}catch(e){bad++;console.log(await J(`JSON.stringify({rs:document.readyState,stamp:document.querySelector('#priceStamp')?.textContent,slow:performance.getEntriesByType('resource').filter(r=>r.duration>3000).map(r=>r.name.split('?')[0].slice(-60)+' '+Math.round(r.duration))})`).catch(()=>''));console.log('FAIL',e.message,errs.join('; '))}
 ws.close();ch.kill();console.log(bad?`ПРОБЛЕМ: ${bad}`:'ВСЁ ПРОШЛО');process.exit(bad?1:0);
