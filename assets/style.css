@@ -128,3 +128,5 @@ details{background:#fff;border:1px solid var(--line);border-radius:14px;margin:1
 #kidsNote{margin:0 0 16px}
 
 .strip img[data-lb="why-food"]{object-position:50% 72%}.strip img[data-lb="why-kitchen"]{object-position:50% 38%}.strip img[data-lb="why-ski"]{object-position:50% 62%}
+
+.strip{contain:size}.strip img{min-height:0}
