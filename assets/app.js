@@ -94,28 +94,33 @@ async function weather(){ if(!st.a||!st.b)return; const tok=++wTok;
  }catch(e){ if(tok===wTok) W.innerHTML=`<h4>Погода в Архызе</h4><div class="src"><b>Яндекс Погода</b> <a href="${YLINK}" target="_blank" rel="noopener">Открыть прогноз на сайте Яндекс Погоды</a></div>`; } }
 /* ---- TravelLine: грузим при подходе к блоку, без автопрокрутки ---- */
 let tlLoaded=false,tlRoom='';
+let embKey='';
+function tlKey(){const o=tlOpts();return [o.date||'',o.nights||'',o.roomType||'',ad.value].join('|')}
 function tlOpts(){const o={};if(st.a&&st.b){o.date=iso(st.a);o.nights=nights()}if(tlRoom)o.roomType=tlRoom;return o}
-function loadTL(){ if(tlLoaded||/notl/.test(location.search))return; tlLoaded=true;
+function loadTL(){ if(tlLoaded||/notl/.test(location.search))return; tlLoaded=true;embKey=tlKey();
  (function(w){const q=[['setContext',C.tlContext,'ru'],['embed','booking-form',{provider:C.tlProvider,container:'tl-booking-form',adults:ad.value||'2',language:'ru',currency:'RUB',accommodationMode:'auto',autoScroll:'none',source:'landing',defaultCitizenship:'RUS',...tlOpts(),onBookingSuccess:()=>goal('booking_success')}]];
   const h=['ru-ibe.tlintegration.ru','ibe.tlintegration.ru','ibe.tlintegration.com'];const t=w.travelline=w.travelline||{},ti=t.integration=t.integration||{};ti.__cq=ti.__cq?ti.__cq.concat(q):q;
   if(!ti.__loader){ti.__loader=true;const d=w.document,c=d.head;(function l(h){if(!h.length)return;const s=d.createElement('script');s.async=true;s.src='https://'+h[0]+'/integration/loader.js';s.onerror=()=>{c.removeChild(s);l(h.slice(1))};c.appendChild(s)})(h)}})(window);
  // виджет иногда сам прокручивает страницу к себе: возвращаем позицию, пока пользователь сам не двигал страницу
  let touched=false,y0=window.scrollY;['wheel','touchstart','keydown','mousedown'].forEach(ev=>window.addEventListener(ev,()=>touched=true,{once:true,passive:true}));
  const guard=setInterval(()=>{if(!touched&&Math.abs(window.scrollY-y0)>300&&!location.hash&&!sessionStorage.getItem('tl-go')){window.scrollTo(0,y0)}},150);setTimeout(()=>clearInterval(guard),12000);}
+
+/* Если форма уже загружена с другими параметрами — безопасно пересоздаём её перезагрузкой страницы с параметрами в адресе */
+function syncTL(force){ if(!tlLoaded){loadTL();return}
+ if(tlKey()===embKey&&!force)return;
+ const p=new URLSearchParams(),o=tlOpts();if(o.date){p.set('date',o.date);p.set('nights',o.nights)}p.set('adults',ad.value);if(tlRoom)p.set('room-type',tlRoom);
+ location.href=location.pathname+'?'+p+'#booking'}
+(function restore(){const q=new URLSearchParams(location.search),d=q.get('date'),n=+q.get('nights');
+ if(q.get('adults')&&['1','2','3'].includes(q.get('adults')))ad.value=q.get('adults');
+ if(q.get('room-type'))tlRoom=q.get('room-type');
+ if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&n>0){st={a:D(d),b:addD(D(d),n)};view=new Date(st.a.getFullYear(),st.a.getMonth(),1);inp.value=fmt(st.a)+' — '+fmt(st.b)+' · '+nights()+' '+plural(nights(),'ночь','ночи','ночей');weather();hint()}})();
 new IntersectionObserver((en,ob)=>{if(en.some(x=>x.isIntersecting)){loadTL();ob.disconnect()}},{rootMargin:'700px 0px'}).observe($('#booking'));
-function applyTL(n=0){ if(!tlLoaded){return}
- if(!$$('#tl-booking-form iframe[src*="booking2"]').length){if(n<12)setTimeout(()=>applyTL(n+1),800);return}
- $$('#tl-booking-form iframe').forEach(f=>{try{const u=new URL(f.src);if(!/booking2/.test(u.pathname))return;const o=tlOpts();
-  ['date','nights','roomTypes'].forEach(k=>u.searchParams.delete(k));
-  if(o.date){u.searchParams.set('date',o.date);u.searchParams.set('nights',o.nights)}
-  if(o.roomType)u.searchParams.set('roomTypes',o.roomType);
-  u.searchParams.set('adults',ad.value);if(u.href!==f.src)f.src=u.href}catch(e){}})}
 function fb(){const p=new URLSearchParams();if(st.a&&st.b){p.set('date',iso(st.a));p.set('nights',nights())}p.set('adults',ad.value);if(tlRoom)p.set('room-type',tlRoom);const u=C.bookingFallback+'?'+p;$$('.js-bookfb').forEach(a=>a.href=u)}
 function hint(){const h=$('#bkHint');if(!st.a||!st.b){h.hidden=true;fb();return}
- h.hidden=false;h.innerHTML=`<span>📅 Цены на ваши даты: <b>${fmt(st.a)} — ${fmt(st.b)}</b> (${nights()} ${plural(nights(),'ночь','ночи','ночей')}), гостей: <b>${ad.value}</b>.${tlRoom?' <a href="#booking" data-allrooms>Показать все номера</a>':''}</span> <a class="btn btn--sm btn--ghost js-bookfb" href="#" target="_blank" rel="noopener" data-goal="book_fallback">Открыть на сайте отеля</a>`;fb();applyTL()}
-function goBook(){sessionStorage.setItem('tl-go','1');loadTL();$('#booking').scrollIntoView({behavior:'smooth'});setTimeout(()=>sessionStorage.removeItem('tl-go'),4000)}
-ad.addEventListener('change',()=>{hint();applyTL()});
-document.addEventListener('click',e=>{if(e.target.closest('[data-allrooms]')){e.preventDefault();tlRoom='';hint();applyTL()}});
+ h.hidden=false;h.innerHTML=`<span>📅 Цены на ваши даты: <b>${fmt(st.a)} — ${fmt(st.b)}</b> (${nights()} ${plural(nights(),'ночь','ночи','ночей')}), гостей: <b>${ad.value}</b>.${tlRoom?' <a href="#booking" data-allrooms>Показать все номера</a>':''}</span> <a class="btn btn--sm btn--ghost js-bookfb" href="#" target="_blank" rel="noopener" data-goal="book_fallback">Открыть на сайте отеля</a>`;fb()}
+function goBook(){sessionStorage.setItem('tl-go','1');syncTL(false);$('#booking').scrollIntoView({behavior:'smooth'});setTimeout(()=>sessionStorage.removeItem('tl-go'),4000)}
+ad.addEventListener('change',hint);
+document.addEventListener('click',e=>{if(e.target.closest('[data-allrooms]')){e.preventDefault();tlRoom='';hint();syncTL(true)}});
 $('#search').addEventListener('submit',e=>{e.preventDefault();if(!st.a||!st.b){openCal();return}goal('search_dates',{adults:ad.value});hint();goBook()});
-document.addEventListener('click',e=>{const a=e.target.closest('a[href="#booking"]');if(a){sessionStorage.setItem('tl-go','1');if(a.dataset.book){tlRoom=a.dataset.book;fb()}loadTL();if(a.dataset.book){applyTL();hint()}setTimeout(()=>sessionStorage.removeItem('tl-go'),4000)}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="#booking"]');if(a){sessionStorage.setItem('tl-go','1');if(a.dataset.book){tlRoom=a.dataset.book;fb()}if(a.dataset.book){hint()}syncTL(false);setTimeout(()=>sessionStorage.removeItem('tl-go'),4000)}});
 })();
