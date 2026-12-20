@@ -139,3 +139,5 @@ details{background:#fff;border:1px solid var(--line);border-radius:14px;margin:1
 .shot:hover .shot__n,.shot:focus-visible .shot__n{opacity:1;transform:none}.shot:focus-visible{outline:3px solid var(--cu);outline-offset:-3px}
 @media(hover:none){.shot__n{opacity:1;transform:none}}
 @media(max-width:520px){.card__txt{width:62%;padding:20px 0 20px 20px}.shot{width:54%}}
+
+#food .mosaic{grid-template-columns:1fr 1fr}#food .mosaic img:first-child{grid-row:auto;object-position:50% 75%}#food .mosaic img:nth-child(4){object-position:50% 55%}
