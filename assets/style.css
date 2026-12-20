@@ -130,3 +130,7 @@ details{background:#fff;border:1px solid var(--line);border-radius:14px;margin:1
 .strip img[data-lb="why-food"]{object-position:50% 72%}.strip img[data-lb="why-kitchen"]{object-position:50% 38%}.strip img[data-lb="why-ski"]{object-position:50% 62%}
 
 .strip{contain:size}.strip img{min-height:0}
+
+.strip img[data-lb="why-ski"]{object-position:50% 45%}.strip img[data-lb="why-ski"][data-i="1"]{object-position:50% 18%}#food .mosaic img:nth-child(2){object-position:50% 60%}#food .mosaic img:nth-child(3){object-position:50% 48%}
+
+.mosaic{grid-template-rows:repeat(2,minmax(0,1fr))}.mosaic img{min-height:0}#food .mosaic{aspect-ratio:1/1}
