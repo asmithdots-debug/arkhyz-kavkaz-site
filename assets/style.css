@@ -101,3 +101,5 @@ details{background:#fff;border:1px solid var(--line);border-radius:14px;margin:1
 .bk-hint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7ec;border:1px solid #ecd9bd;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:14.5px}.bk-hint[hidden]{display:none}
 @media(max-width:960px){.grid2{grid-template-columns:1fr}}
 @media(max-width:520px){.card--ph{grid-template-columns:1fr minmax(96px,30%)}.card__txt{padding:20px}}
+
+.bk-fb{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;font-size:14px;color:var(--mut)}

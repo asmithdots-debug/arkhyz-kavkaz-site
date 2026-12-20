@@ -68,7 +68,7 @@ HTML=f'''<!DOCTYPE html>
 <meta property="og:image" content="assets/img/hero-poster.jpg"><meta property="og:locale" content="ru_RU">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Manrope-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=7">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"Hotel","name":"Отель «Кавказ»","image":"assets/img/hero-poster.jpg","telephone":"+7 928-922-84-44","email":"89289228444@mail.ru","address":{"@type":"PostalAddress","streetAddress":"улица Хубиева, 3А","addressLocality":"село Архыз","addressRegion":"Карачаево-Черкесская Республика","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":43.3344784,"longitude":41.1653976},"checkinTime":"14:00","checkoutTime":"12:00","numberOfRooms":32,"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Открытый бассейн с подогревом","value":True},{"@type":"LocationFeatureSpecification","name":"Завтрак включён","value":True},{"@type":"LocationFeatureSpecification","name":"Бесплатная парковка","value":True},{"@type":"LocationFeatureSpecification","name":"Wi-Fi","value":True}]},ensure_ascii=False)}</script>
 </head><body>
 <header class="top" id="top"><div class="wrap top__in">
@@ -110,7 +110,7 @@ HTML=f'''<!DOCTYPE html>
 <section class="sec" id="booking"><div class="wrap"><div class="head"><h2>Онлайн-бронирование</h2><p>Актуальные цены и наличие номеров — напрямую от отеля, без комиссий агрегаторов.</p></div>
 <div class="bk-hint" id="bkHint" hidden></div>
 <div id="tl-booking-form"></div>
-<p class="small center">Не загружается форма? <a href="https://arkhyz-kavkaz.ru/booking/" target="_blank" rel="noopener" id="bookFallback">Откройте бронирование на странице отеля</a> или напишите нам в мессенджер.</p></div></section>
+<div class="bk-fb"><span>Форма не отображается или не загружается (бывает в Safari при блокировке сторонних данных)?</span><a class="btn btn--sm js-bookfb" href="https://arkhyz-kavkaz.ru/booking/" target="_blank" rel="noopener" data-goal="book_fallback">Забронировать на сайте отеля</a><a class="btn btn--sm btn--ghost" href="tel:+79289228444" data-goal="phone_click">Позвонить</a></div></div></section>
 <section class="sec sec--tint" id="resort"><div class="wrap"><div class="head"><h2>Архыз зимой 2026/27</h2><p>Коротко о курорте на 19 декабря 2026. Цены и расписание меняются — проверяйте на сайте курорта.</p></div>
 <div class="grid3">
 <div class="card"><h3>Катание</h3><p>9 канатных дорог, до 27 км трасс, пологие трассы для новичков и красные склоны для опытных. Сезон открылся 14 ноября, трассы запускают поэтапно. Вечернее катание — до 21:30.</p></div>
@@ -162,7 +162,7 @@ HTML=f'''<!DOCTYPE html>
 <div class="cookie" id="cookie" hidden><p>Мы используем файлы cookie и сервис Яндекс Метрика, чтобы сайт работал лучше. Продолжая пользоваться сайтом, вы соглашаетесь с <a href="privacy.html">политикой обработки данных</a>.</p><div><button class="btn btn--sm" id="cookieOk">Принять</button> <button class="btn btn--sm btn--ghost" id="cookieNo">Только необходимые</button></div></div>
 <div class="lb" id="lb" hidden><button class="lb__x" aria-label="Закрыть">×</button><button class="lb__n lb__p" aria-label="Назад">‹</button><img id="lbImg" alt=""><button class="lb__n lb__f" aria-label="Вперёд">›</button><span id="lbCnt"></span></div>
 <script>window.SITE={json.dumps(dict(gal=gal,hotelLat=43.3344784,hotelLon=41.1653976),ensure_ascii=False)};</script>
-<script src="assets/config.js?v=6"></script><script src="assets/app.js?v=6"></script>
+<script src="assets/config.js?v=7"></script><script src="assets/app.js?v=7"></script>
 </body></html>'''
 open(f"{OUT}/index.html","w",encoding="utf-8").write(HTML)
 print(len(HTML))

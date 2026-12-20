@@ -110,9 +110,9 @@ function applyTL(n=0){ if(!tlLoaded){return}
   if(o.date){u.searchParams.set('date',o.date);u.searchParams.set('nights',o.nights)}
   if(o.roomType)u.searchParams.set('roomTypes',o.roomType);
   u.searchParams.set('adults',ad.value);if(u.href!==f.src)f.src=u.href}catch(e){}})}
-function fb(){const p=new URLSearchParams();if(st.a)p.set('dateIn',iso(st.a));if(st.b)p.set('dateOut',iso(st.b));p.set('adults',ad.value);if(tlRoom)p.set('room-type',tlRoom);$('#bookFallback').href=C.bookingFallback+'?'+p}
-function hint(){const h=$('#bkHint');if(!st.a||!st.b){h.hidden=true;return}
- h.hidden=false;h.innerHTML=`<span>📅 Цены на ваши даты: <b>${fmt(st.a)} — ${fmt(st.b)}</b> (${nights()} ${plural(nights(),'ночь','ночи','ночей')}), гостей: <b>${ad.value}</b>.${tlRoom?' <a href="#booking" data-allrooms>Показать все номера</a>':''}</span>`;fb();applyTL()}
+function fb(){const p=new URLSearchParams();if(st.a&&st.b){p.set('date',iso(st.a));p.set('nights',nights())}p.set('adults',ad.value);if(tlRoom)p.set('room-type',tlRoom);const u=C.bookingFallback+'?'+p;$$('.js-bookfb').forEach(a=>a.href=u)}
+function hint(){const h=$('#bkHint');if(!st.a||!st.b){h.hidden=true;fb();return}
+ h.hidden=false;h.innerHTML=`<span>📅 Цены на ваши даты: <b>${fmt(st.a)} — ${fmt(st.b)}</b> (${nights()} ${plural(nights(),'ночь','ночи','ночей')}), гостей: <b>${ad.value}</b>.${tlRoom?' <a href="#booking" data-allrooms>Показать все номера</a>':''}</span> <a class="btn btn--sm btn--ghost js-bookfb" href="#" target="_blank" rel="noopener" data-goal="book_fallback">Открыть на сайте отеля</a>`;fb();applyTL()}
 function goBook(){sessionStorage.setItem('tl-go','1');loadTL();$('#booking').scrollIntoView({behavior:'smooth'});setTimeout(()=>sessionStorage.removeItem('tl-go'),4000)}
 ad.addEventListener('change',()=>{hint();applyTL()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-allrooms]')){e.preventDefault();tlRoom='';hint();applyTL()}});
