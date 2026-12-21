@@ -33,6 +33,30 @@ const step=d=>{gi=(gi+d+g.length)%g.length;show()};
 $('.lb__p').onclick=()=>step(-1);$('.lb__f').onclick=()=>step(1);$('.lb__x').onclick=()=>lb.hidden=true;lb.onclick=e=>{if(e.target===lb)lb.hidden=true};
 document.addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')lb.hidden=true;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 let tx=0;lb.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});lb.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)step(d<0?1:-1)});
+/* ---- истории гостей ---- */
+(()=>{const G=S.stories&&S.stories.length?S.stories:null,seen=new Set(JSON.parse(localStorage.getItem('stories-seen')||'[]'));
+ const v=document.createElement('div');v.className='sv';v.hidden=true;v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','Контент гостей');
+ v.innerHTML='<div class="sv__f"><div class="sv__m"></div><div class="sv__b"></div><div class="sv__h"><b></b><button type="button" class="sv__s" aria-label="Звук">🔇</button><button type="button" class="sv__x" aria-label="Закрыть">×</button></div><button type="button" class="sv__p" aria-label="Назад"></button><button type="button" class="sv__n" aria-label="Вперёд"></button></div>';document.body.appendChild(v);
+ const q=s=>v.querySelector(s),items=()=>G?G[g].items:[{type:'empty'}];let g=0,i=0,raf=0,t0=0,held=0,muted=true,vid=null,from=null;
+ const mark=()=>$$('.st').forEach((b,k)=>b.classList.toggle('st--seen',!!G&&seen.has(G[k].title)));mark();
+ function close(){cancelAnimationFrame(raf);v.hidden=true;q('.sv__m').innerHTML='';vid=null;document.documentElement.style.overflow='';if(from)from.focus()}
+ function go(d){i+=d;if(i<0){if(G&&g>0){g--;i=G[g].items.length-1}else i=0}if(i>=items().length){if(G&&g<G.length-1){g++;i=0}else return close()}show()}
+ function show(){cancelAnimationFrame(raf);const L=items(),x=L[i],m=q('.sv__m');q('.sv__h b').textContent=G?G[g].title:'Контент гостей';
+  q('.sv__b').innerHTML=L.map((_,k)=>`<i><u style="width:${k<i?100:0}%"></u></i>`).join('');q('.sv__s').hidden=x.type!=='video';vid=null;m.innerHTML='';
+  if(x.type==='video'){vid=document.createElement('video');vid.playsInline=true;vid.muted=muted;vid.src='assets/stories/'+x.src;{const el=vid;el.onended=el.onerror=()=>{if(vid===el)go(1)}}const el=vid;m.appendChild(el);el.play().catch(()=>{if(vid!==el)return;el.muted=muted=true;q('.sv__s').textContent='🔇';el.play().catch(()=>{})})}
+  else if(x.type==='photo'){const p=new Image();p.alt='Фото гостя';p.src='assets/stories/'+x.src;m.appendChild(p)}
+  else m.innerHTML='<div class="sv__e"><p>Скоро здесь появятся видео и фото наших гостей</p><span>Отдыхали у нас? Пришлите свои кадры, и мы с радостью их покажем.</span><a class="btn" href="https://t.me/+79289228444" target="_blank" rel="noopener" data-goal="tg_click">Поделиться в Telegram</a></div>';
+  if(G&&i===L.length-1){seen.add(G[g].title);localStorage.setItem('stories-seen',JSON.stringify([...seen]));mark()}
+  t0=performance.now();const bar=q('.sv__b').children[i].firstChild;(function tick(n){if(v.hidden)return;if(held){t0+=n-held;held=n}
+   const p=vid?(vid.duration?vid.currentTime/vid.duration:0):x.type==='photo'?(n-t0)/6000:0;bar.style.width=Math.max(0,Math.min(1,p))*100+'%';if(!vid&&p>=1)return go(1);raf=requestAnimationFrame(tick)})(t0)}
+ const hold=on=>{if(on&&!held){held=performance.now();if(vid)vid.pause()}else if(!on&&held){held=0;if(vid)vid.play().catch(()=>{})}};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;from=b;g=+b.dataset.st;i=0;v.hidden=false;document.documentElement.style.overflow='hidden';show();q('.sv__x').focus();goal('stories_open',{name:G?G[g].title:'пусто'})});
+ q('.sv__x').onclick=close;q('.sv__s').onclick=()=>{muted=!muted;if(vid)vid.muted=muted;q('.sv__s').textContent=muted?'🔇':'🔊'};
+ let dn=0,sy=0;const f=q('.sv__f');f.addEventListener('pointerdown',e=>{if(!e.target.closest('.sv__p,.sv__n'))return;dn=e.timeStamp;sy=e.clientY;hold(true)});
+ window.addEventListener('pointerup',e=>{if(!dn)return;const long=e.timeStamp-dn>350,dy=e.clientY-sy;dn=0;hold(false);if(dy>90)return close();if(!long&&e.target.closest('.sv__p'))go(-1);else if(!long&&e.target.closest('.sv__n'))go(1)});
+ window.addEventListener('pointercancel',()=>{dn=0;hold(false)});v.addEventListener('click',e=>{if(e.target===v)close()});f.addEventListener('contextmenu',e=>e.preventDefault());
+ document.addEventListener('keydown',e=>{if(v.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+ document.addEventListener('visibilitychange',()=>{if(!v.hidden)hold(document.hidden)})})();
 /* ---- единый календарь: заезд и выезд в одном окне ---- */
 const MON=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -41,6 +65,7 @@ const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fmt=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace('.','');
 const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),maxD=addD(today,540);
 const inp=$('#range'),cal=$('#cal'),ad=$('#adults'),back=document.createElement('div');back.className='cal-back';document.body.appendChild(back);
+document.body.appendChild(cal);
 let st={a:null,b:null},view=new Date(today.getFullYear(),today.getMonth(),1);
 function nights(){return st.a&&st.b?Math.round((st.b-st.a)/864e5):0}
 const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m===1?a:c};
@@ -53,7 +78,9 @@ function monthHTML(first){const y=first.getFullYear(),m=first.getMonth(),dim=new
 function render(){const two=window.innerWidth>760,n2=new Date(view.getFullYear(),view.getMonth()+1,1);
  const prevDis=view<=new Date(today.getFullYear(),today.getMonth(),1);
  cal.innerHTML=`<div class="cal__h" style="justify-content:space-between"><button type="button" data-nav="-1" ${prevDis?'disabled':''} aria-label="Предыдущий месяц">‹</button><span style="font-weight:600;font-size:13px;color:var(--mut)">${!st.a?'Выберите дату заезда':!st.b?'Выберите дату выезда':'Выбрано'}</span><button type="button" data-nav="1" aria-label="Следующий месяц">›</button></div><div class="cal__months">${monthHTML(view)}${two?monthHTML(n2):''}</div><div class="cal__f"><span>${st.a&&st.b?fmt(st.a)+' — '+fmt(st.b)+' · '+nights()+' '+plural(nights(),'ночь','ночи','ночей'):'Зачёркнутые даты недоступны'}</span><span><button type="button" data-clear>Сбросить</button><button type="button" class="cal-x" data-close>Закрыть</button></span></div>`}
-function openCal(){loadCal();render();cal.hidden=false;inp.setAttribute('aria-expanded','true');back.classList.add('on')}
+/* календарь лежит поверх всей страницы: на телефоне — нижняя шторка, на компьютере — под полем дат */
+function place(){if(window.innerWidth<=620){cal.style.left=cal.style.top='';return}const r=inp.getBoundingClientRect();cal.style.left=Math.max(16,Math.min(r.left,document.documentElement.clientWidth-cal.offsetWidth-16))+'px';cal.style.top=r.bottom+window.scrollY+10+'px'}
+function openCal(){loadCal();render();cal.hidden=false;place();if(window.innerWidth>620){const d=cal.getBoundingClientRect().bottom+16-window.innerHeight;if(d>0)window.scrollBy({top:d,behavior:'smooth'})}inp.setAttribute('aria-expanded','true');back.classList.add('on')}
 function closeCal(){cal.hidden=true;inp.setAttribute('aria-expanded','false');back.classList.remove('on')}
 inp.addEventListener('click',()=>cal.hidden?openCal():closeCal());
 back.addEventListener('click',closeCal);
@@ -66,7 +93,9 @@ cal.addEventListener('click',e=>{e.stopPropagation();const t=e.target;
  const ds=t.dataset.d;if(!ds)return;const d=D(ds);
  if(!st.a||st.b||d<=st.a){st={a:d,b:null};render()}
  else{st.b=d;inp.value=fmt(st.a)+' — '+fmt(st.b)+' · '+nights()+' '+plural(nights(),'ночь','ночи','ночей');render();setTimeout(closeCal,180);goal('dates_selected');weather();hint();prices()}});
-window.addEventListener('resize',()=>{if(!cal.hidden)render()});
+window.addEventListener('resize',()=>{if(!cal.hidden){render();place()}});
+/* прокрутить к форме и открыть календарь, когда страница остановится */
+function gotoCal(){$('#search').scrollIntoView({behavior:'smooth',block:'center'});let y=-1,n=0;const t=setInterval(()=>{n++;if((n>2&&window.scrollY===y)||n>25){clearInterval(t);openCal()}y=window.scrollY},120)}
 /* ---- живой календарь TravelLine: цена и наличие каждой категории по дням ---- */
 const TLCAL='https://ru-ibe.tlintegration.ru/ApiWebDistribution/AvailabilityCalendar/room_type_availability_2',TTL=5*6e4;
 const calData={},calSeen={},calBusy={};
@@ -144,7 +173,7 @@ async function prices(quiet){ if(!st.a||!st.b)return; const tok=++pTok;
   const N=nights(),dm=s=>{const d=new Date(s.replace(' ','T'));d.setHours(d.getHours()+3);return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})};
   PR.innerHTML=`<div class="pr-head"><span>Свободно на <b>${fmt(st.a)} — ${fmt(st.b)}</b> · ${N} ${plural(N,'ночь','ночи','ночей')} · ${ad.value} гост${ad.value==='1'?'ь':'я'}</span><span>Заезд с 14:00, выезд до 12:00. Завтрак и бассейн входят в стоимость.</span></div>`+
   list.map(x=>{const rm=info.rooms[x.code]||{},site=S.rooms[x.code]||[],img=site[0],area=rm.size&&rm.size.value;
-   return `<article class="pr" id="pr-${x.code}"><div>${img?`<img src="assets/img/${img}.webp" alt="${(rm.name||'').replace(/"/g,'')}" loading="lazy" data-lb="${site[1]}" data-i="0">`:''}</div><div class="pr__b"><h3>${rm.name||'Номер'}</h3><p class="pr__m">${area?area+' м² · ':''}до 3 мест${x.left&&x.left<=3?`<span class="pr__left">Осталось: ${x.left}</span>`:''}</p>`+
+   return `<article class="pr" id="pr-${x.code}"><div>${img?`<img src="assets/img/${img}.webp" alt="${(rm.name||'').replace(/"/g,'')}" loading="lazy" data-lb="${site[1]}" data-i="0">`:''}</div><div class="pr__b"><h3>${rm.name||'Номер'}</h3><p class="pr__m">${area&&x.code!=='377006'?area+' м² · ':''}до 3 мест${x.left&&x.left<=3?`<span class="pr__left">Осталось: ${x.left}</span>`:''}</p>`+
    x.offers.map(o=>{const pl=info.plans[o.plan]||{};return `<div class="of"><div class="of__t"><b>${pl.name||'Тариф'}</b><span class="${o.free?'of__ok':''}">${o.free&&o.deadline?'Бесплатная отмена до '+dm(o.deadline):(o.desc||'').slice(0,110)}</span></div><div class="of__p"><b>${money(o.price)}</b><span>за ${N} ${plural(N,'ночь','ночи','ночей')} · ${money(o.price/N)} за ночь${o.extra?'<br>включая доп. место '+money(o.extra):''}</span></div><a class="btn btn--sm" href="${bookUrl(x.code,o.plan)}" target="_blank" rel="noopener" data-goal="book_offer">Забронировать</a></div>`}).join('')+`</div></article>`}).join('');
   goal('prices_shown',{rooms:list.length});
   if(wantRoom){const el=$('#pr-'+wantRoom);if(el){el.classList.add('pr--hl');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),150)}wantRoom=''}
@@ -159,7 +188,7 @@ function roomPrices(){const N=nights();$$('[data-price]').forEach(el=>{const id=
 let lastSync=0,resync=0;
 async function syncPrices(){lastSync=Date.now();Object.keys(calSeen).forEach(k=>delete calSeen[k]);const m=new Date(today.getFullYear(),today.getMonth(),1);
  await Promise.all([loadCal(m),st.a&&st.b?prices(true):0]);roomPrices();
- if(calSeen[iso(m)])$('#priceStamp').textContent='Цены и наличие обновлены в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' по данным TravelLine.';
+ if(calSeen[iso(m)])document.documentElement.dataset.prices=Date.now();
  else{clearTimeout(resync);resync=setTimeout(syncPrices,20000)}}
 setInterval(()=>{if(!document.hidden)syncPrices()},TTL);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSync>TTL)syncPrices()});
@@ -193,8 +222,8 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-allrooms]')){e.
 $('#search').addEventListener('submit',e=>{e.preventDefault();if(!st.a||!st.b){openCal();return}goal('search_dates',{adults:ad.value});hint();goBook()});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#booking"]');if(!a)return;
  if(a.dataset.book){tlRoom=a.dataset.book;wantRoom=a.dataset.book;
-  if(!(st.a&&st.b)||a.dataset.none){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});setTimeout(openCal,450);return}
+  if(!(st.a&&st.b)||a.dataset.none){e.preventDefault();gotoCal();return}
   const el=$('#pr-'+wantRoom);if(el){el.classList.add('pr--hl');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),400);wantRoom=''}}});
-document.addEventListener('click',e=>{if(e.target.closest('[data-opencal]')){window.scrollTo({top:0,behavior:'smooth'});setTimeout(openCal,450)}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-opencal]')){gotoCal()}});
 syncPrices();
 })();

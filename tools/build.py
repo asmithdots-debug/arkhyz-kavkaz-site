@@ -2,18 +2,18 @@ import html,json,os
 OUT=__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"..")
 H=html.escape
 ROOMS=[
- dict(id="basement-double",name="(цоколь) Двухместный стандарт с двуспальной кроватью",area=24,tl=377009,imgs=[f"ts7-{i}" for i in range(6)],
+ dict(id="basement-double",name="(цоколь) Двухместный стандарт с двуспальной кроватью",area=24,tl=377009,imgs=["r7-6351","r7-6335","r7-6353","r7-6339","r7-6341"],
   desc="Уютный номер на цокольном этаже, с окном. Всё для отдыха под рукой, а цена приятнее, чем на верхних этажах.",feats=["Двуспальная кровать + диван","Чайник, холодильник, фен, телевизор","Ванная комната, халаты и тапочки"]),
- dict(id="basement-twin",name="(цоколь) Двухместный стандарт с раздельными кроватями",area=24,tl=377010,imgs=["ts3-0","ts3-1","ts3-6","ts3-2","ts3-3","ts3-4"],
+ dict(id="basement-twin",name="(цоколь) Двухместный стандарт с раздельными кроватями",area=24,tl=377010,imgs=["r3-6303","r3-6308","r3-6305","r3-6314","r3-6323"],
   desc="Цокольный этаж, с окном. Две отдельные кровати: удобно друзьям, коллегам и компании лыжников.",feats=["Две раздельные кровати + диван","Чайник, холодильник, фен, телевизор","Ванная комната, халаты и тапочки"]),
- dict(id="floor1-double",name="(1 этаж) Двухместный номер с двуспальной кроватью",area=24,tl=377012,imgs=[f"e15-{i}" for i in range(6)],
+ dict(id="floor1-double",name="(1 этаж) Двухместный номер с двуспальной кроватью",area=24,tl=377012,imgs=["r15-6277","r15-6273","r15-6281","r15-6287","r15-6293","r15-6295","e15-5"],
   desc="Номер на первом этаже: не нужно подниматься по лестнице с багажом и лыжами.",feats=["Двуспальная кровать + диван","Холодильник, чайник, чай и кофе","Ванная комната, халаты и тапочки"]),
- dict(id="floor1-twin",name="(1 этаж) Двухместный номер с раздельными кроватями",area=24,tl=377011,imgs=[f"e14-{i}" for i in range(6)],
+ dict(id="floor1-twin",name="(1 этаж) Двухместный номер с раздельными кроватями",area=24,tl=377011,imgs=["r14-6242","r14-6245","r14-6256","r14-6266","e14-4","e14-5"],
   desc="Первый этаж и две отдельные кровати: подойдёт друзьям, коллегам или родителю с ребёнком.",feats=["Две раздельные кровати + диван","Холодильник, чайник, чай и кофе","Ванная комната, фен, гигиенические средства"]),
  dict(id="standard",name="Двухместный стандарт",area=24,tl=376921,beds=True,imgs=["s21-1","s23-1","s34-0","s34-2","s21-2","s21-5","s23-0","s23-3","s34-1","s21-4"],
   desc="Просторный светлый номер с диваном, ванной комнатой и всем, что нужно для отдыха в горах.",feats=["Диван для третьего гостя","Холодильник, чайник, чай и кофе","Ванная комната, фен, халаты и тапочки"]),
- dict(id="improved",name="Улучшенный двухместный номер",area=30,tl=377006,beds=True,view="Вид на горы и реку",imgs=["u37-0","u36-2","u37-3","u36-0","u37-2","u36-3","u29-0","u37-1","u29-1","u37-4","u37-5"],
-  desc="Самый просторный номер отеля. За окном горы, заснеженный лес и река.",feats=["Просторные 30 м² и диван для третьего гостя","Холодильник, чайник, чай и кофе","Ванная комната, фен, халаты и тапочки"]),
+ dict(id="improved",name="Улучшенный двухместный номер",area=0,tl=377006,beds=True,view="Вид на горы и реку",imgs=["u37-0","u36-2","u37-3","u36-0","u37-2","u36-3","u29-0","u37-1","u29-1","u37-4","u37-5"],
+  desc="Светлый номер для спокойного отдыха: за окном горы, заснеженный лес и река.",feats=["Диван для третьего гостя","Холодильник, чайник, чай и кофе","Ванная комната, фен, халаты и тапочки"]),
 ]
 ALT={"u36-2":"вид из окна на горы и реку","u36-3":"вид из окна на горы","u37-3":"вид из окна на горы и лес","s34-2":"вид из окна на горы","s23-3":"вид из окна на горы","e15-5":"вид из окна","e14-5":"вид из окна на горы"}
 def room_html(r):
@@ -24,9 +24,9 @@ def room_html(r):
     beds='<p class="room__beds"><b>Кровати на выбор:</b> одна общая или две раздельные. Укажите пожелание при бронировании.</p>' if r.get("beds") else ""
     return f'''<article class="room" id="room-{r["id"]}" data-room="{r["id"]}" data-tl="{r["tl"]}">
 <div class="room__media"><div class="slides" tabindex="0" aria-label="Фотографии номера">{slides}</div>
-<button class="nav prev" aria-label="Назад">‹</button><button class="nav next" aria-label="Вперёд">›</button><span class="room__tag">{r["area"]} м²</span></div>
+<button class="nav prev" aria-label="Назад">‹</button><button class="nav next" aria-label="Вперёд">›</button><span class="room__tag">{str(r["area"])+" м²" if r["area"] else H(r["view"])}</span></div>
 <div class="room__body"><h3>{H(r["name"])}</h3>
-<p class="room__meta">{r["area"]} м² · 2 основных места + 1 дополнительное</p>{beds}<p>{H(r["desc"])}</p><ul class="ticks">{view}{feats}</ul>
+<p class="room__meta">{str(r["area"])+" м² · " if r["area"] else ""}2 основных места + 1 дополнительное</p>{beds}<p>{H(r["desc"])}</p><ul class="ticks">{view}{feats}</ul>
 <div class="room__fam"><p><b>Едете втроём?</b> Дополнительное место — за отдельную плату.</p><p><b>Дети до 6 лет — бесплатно,</b> если отдельное место не нужно.</p></div>
 <div class="room__cta"><div class="room__price" data-price="{r["tl"]}" aria-live="polite"></div><a class="btn" href="#booking" data-book="{r["tl"]}" data-goal="room_book">Выбрать даты</a></div></div></article>'''
 gal={r["id"]:r["imgs"] for r in ROOMS}
@@ -34,7 +34,11 @@ gal["pool"]=["fa-2","fa-1","pool-0","fa-11","fa-5","fa-0"]
 gal["hotel"]=["fa-0","fa-3","fa-7","fa-6","fa-9","fa-8"]
 gal["cafe"]=["food-0","food-1","food-2","food-3","food-4","hall-0","hall-1","hall-2","ba-6","ba-7","ba-8","ba-9","ba-10","ba-4","ba-5"]
 
-SCROLLJS="<script>try{history.scrollRestoration='manual'}catch(e){}(function(){var h=!!location.hash,t=false,s=Date.now();function top(){if(!h&&!t&&Date.now()-s<6000&&window.scrollY>0)window.scrollTo({top:0,behavior:'instant'})}['wheel','touchstart','keydown','mousedown'].forEach(function(e){addEventListener(e,function(){t=true},{passive:true,once:true})});addEventListener('scroll',top,{passive:true});addEventListener('pageshow',top);addEventListener('load',function(){top();setTimeout(top,300);setTimeout(top,1200)})})()</script>"
+_sp=__import__("os").path.join(OUT,"assets","stories","stories.json")
+STORIES=json.load(open(_sp,encoding="utf-8")) if __import__("os").path.exists(_sp) else []
+_ico='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10.5 9v6l4.5-3z" fill="currentColor"/></svg>'
+STORIES_HTML='<div class="st-row" aria-label="Контент гостей">'+("".join(f'<button type="button" class="st" data-st="{i}"><span class="st__r"><img src="assets/stories/{g["cover"]}" alt="" loading="lazy"></span>{H(g["title"])}</button>' for i,g in enumerate(STORIES)) or f'<button type="button" class="st" data-st="0"><span class="st__r"><span class="st__i">{_ico}</span></span>Контент гостей</button>')+'</div>'
+SCROLLJS="<script>try{history.scrollRestoration='manual'}catch(e){}(function(){var h=!!location.hash,t=false,s=Date.now();function top(){if(!h&&!t&&Date.now()-s<2500&&window.scrollY>0)window.scrollTo({top:0,behavior:'instant'})}['wheel','touchstart','keydown','mousedown','pointerdown'].forEach(function(e){addEventListener(e,function(){t=true},{passive:true,once:true})});addEventListener('scroll',top,{passive:true});addEventListener('pageshow',top);addEventListener('load',function(){top();setTimeout(top,300);setTimeout(top,1200)})})()</script>"
 import os as _os
 _IMG=_os.path.join(OUT,"assets","img")
 def _have(prefix):
@@ -71,7 +75,7 @@ HTML=f'''<!DOCTYPE html>
 <meta property="og:image" content="assets/img/hero-poster.jpg"><meta property="og:locale" content="ru_RU">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Manrope-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=23">
+<link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="assets/style.css?v=26">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"Hotel","name":"Отель «Кавказ»","image":"assets/img/hero-poster.jpg","telephone":"+7 928-922-84-44","email":"89289228444@mail.ru","address":{"@type":"PostalAddress","streetAddress":"улица Хубиева, 3А","addressLocality":"село Архыз","addressRegion":"Карачаево-Черкесская Республика","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":43.3344784,"longitude":41.1653976},"checkinTime":"14:00","checkoutTime":"12:00","numberOfRooms":32,"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Открытый бассейн с подогревом","value":True},{"@type":"LocationFeatureSpecification","name":"Завтрак включён","value":True},{"@type":"LocationFeatureSpecification","name":"Бесплатная парковка","value":True},{"@type":"LocationFeatureSpecification","name":"Wi-Fi","value":True}]},ensure_ascii=False)}</script>
 </head><body>
 <header class="top" id="top"><div class="wrap top__in">
@@ -96,7 +100,7 @@ HTML=f'''<!DOCTYPE html>
 <section class="sec" id="why"><div class="wrap"><h2>Почему гости возвращаются</h2>
 <div class="grid2">{WHY_HTML}</div></div></section>
 
-<section class="sec sec--tint" id="rooms"><div class="wrap"><div class="head"><h2>Номера</h2><p>Шесть категорий для 2–3 гостей. Завтрак и бассейн включены. <span id="priceStamp">Цены и наличие — напрямую из системы бронирования отеля.</span></p></div>
+<section class="sec sec--tint" id="rooms"><div class="wrap"><div class="head"><h2>Номера</h2><p>Шесть категорий для 2–3 гостей. Завтрак и бассейн включены.</p></div>
 <div class="rooms">{"".join(room_html(r) for r in ROOMS)}</div>
 <p class="note">В оснащении номеров: Wi-Fi, телевизор, электронные замки, фен, ортопедический матрас, отопление, туалетные принадлежности, вид на горы или во двор (зависит от номера).</p></div></section>
 
@@ -122,7 +126,7 @@ HTML=f'''<!DOCTYPE html>
 <div class="grid3">
 <div class="card"><h3>Катание</h3><p>9 канатных дорог, до 27 км трасс, пологие трассы для новичков и красные склоны для опытных. Сезон открылся 14 ноября, трассы запускают поэтапно. Вечернее катание — до 21:30.</p></div>
 <div class="card"><h3>Ски-пасс</h3><table class="tbl"><tr><td>День, 4–24 дек.</td><td>2 800 ₽</td></tr><tr><td>Ребёнок 6–13 лет</td><td>1 700 ₽</td></tr><tr><td>3 дня подряд</td><td>7 950 ₽</td></tr><tr><td>Сезонный взрослый</td><td>55 000 ₽</td></tr></table><p class="small">С 25 декабря — новогодние цены. Дети до 5 лет — 1 ₽. <a href="https://tickets.resort-a.com/" target="_blank" rel="noopener">Купить на сайте курорта</a></p></div>
-<div class="card"><h3>Погода</h3><p>Зимой в Архызе мягко: днём обычно −5…−8 °C, ночью в посёлке −7…−12 °C. В феврале больше всего снега. Введите даты — покажем прогноз для вашей поездки.</p><a class="btn btn--ghost" href="#top" data-goal="weather_link">Выбрать даты</a></div>
+<div class="card"><h3>Погода</h3><p>Зимой в Архызе мягко: днём обычно −5…−8 °C, ночью в посёлке −7…−12 °C. В феврале больше всего снега. Введите даты — покажем прогноз для вашей поездки.</p><button type="button" class="btn btn--ghost" data-opencal data-goal="weather_link">Выбрать даты</button></div>
 </div>
 <h3 class="sub">Развлечения зимой, кроме лыж</h3>
 <div class="grid4 ent">
@@ -135,11 +139,12 @@ HTML=f'''<!DOCTYPE html>
 <div class="mini"><i>🛷</i><b>Тюбинг и каток</b><span>Тюбинг около 500 ₽ за спуск, открытый каток в Романтике.</span></div>
 <div class="mini"><i>🗺</i><b>Экскурсии</b><span>Лик Христа (526 ступеней), Нижне-Архызское городище X века, обсерватория РАН на высоте 2 100 м.</span></div>
 </div>
-<p class="small">Цены ориентировочные, по данным прошлого сезона; организаторы могут менять расписание. Администратор отеля подскажет по телефону +7 928 922-84-44.</p>
+<p class="small">Цены ориентировочные, по данным прошлого сезона; организаторы могут менять расписание.</p>
 <h3 class="sub">Как добраться</h3>
 <p>От аэропорта Минеральных Вод — 210–220 км, около 3,5 часа на такси или 4,5 часа на автобусе. Из Москвы ходит поезд №169/170 «Архыз» до Минвод, а пассажирам поезда с 7 декабря 2026 по 28 марта 2027 доступна скидка 7% на ски-пасс. На машине — через Черкесск и Зеленчукскую, нужна зимняя резина. Поможем заказать трансфер — напишите нам.</p>
 <p class="small">Источники: <a href="https://experience.tripster.ru/experience/131917/" target="_blank" rel="noopener">Tripster</a>, <a href="https://www.onetwotrip.com/ru/blog/guides/russian-federation/otdyh-ne-za-gorami-chem-zanyatsya-zimoj-v-arhyze/" target="_blank" rel="noopener">OneTwoTrip</a>, <a href="https://tickets.resort-a.com/" target="_blank" rel="noopener">tickets.resort-a.com</a>, <a href="https://kurortmax.ru/news/arkhyz-2026-2027-gid-po-kurortu-ski-passy-oteli-i-tseny/" target="_blank" rel="noopener">Kurortmax</a> (обновлено 09.12.2026).</p></div></section>
 <section class="sec" id="reviews"><div class="wrap"><div class="head"><h2>Что пишут гости</h2><p>Отзывы с открытых площадок. Оригиналы можно прочитать по ссылкам.</p></div>
+{STORIES_HTML}
 <div class="grid3 rev">
 <blockquote><p>«Понравилось всё! Вежливый персонал, вкусные завтраки, отличный бассейн. В комнате есть всё необходимое для проживания: полотенце, халаты, фен, гель, шампунь, щётки. Всем советую, и сама ещё приеду!»</p><cite>Виктория, октябрь 2026 · <a href="https://101hotels.com/opinions/hotel/arkhyz/hotel_kavkaz.html" target="_blank" rel="noopener">101hotels</a></cite></blockquote>
 <blockquote><p>«Прекрасный отель с отличным обслуживанием. Номер нам достался светлым, чистым и комфортабельным. Персонал приветливый и отзывчивый. Локация — супер!»</p><cite>Мария, январь 2026 · <a href="https://101hotels.com/opinions/hotel/arkhyz/hotel_kavkaz.html" target="_blank" rel="noopener">101hotels</a></cite></blockquote>
@@ -150,7 +155,6 @@ HTML=f'''<!DOCTYPE html>
 
 <section class="sec sec--tint" id="faq"><div class="wrap narrow"><h2>Условия и вопросы</h2>
 <details open><summary>Заезд и выезд</summary><p>Заезд с 14:00, выезд до 12:00. При заселении нужны документы, удостоверяющие личность.</p></details>
-<details><summary>Отмена бронирования</summary><p>Бесплатная отмена за 14 дней до заезда. При отмене позже удерживается стоимость первой ночи. В праздничные дни предоплата невозвратна. Бронь подтверждается после получения предоплаты.</p></details>
 <details><summary>Дети и дополнительные места</summary><p>Дети до 6 лет живут бесплатно, если отдельное место не нужно: при онлайн-бронировании не включайте их в число гостей и напишите возраст в комментарии. В каждом номере можно добавить одно дополнительное место за отдельную плату, её сумма видна при выборе трёх гостей.</p></details>
 <details><summary>Можно с животными и курить?</summary><p>Нет: заселение с животными не предусмотрено, курение в помещениях запрещено. Тишина в номерах после 23:00.</p></details>
 <details><summary>Сколько до подъёмников?</summary><p>Отель в посёлке Архыз, до канатных дорог Романтика около 7,5 км (примерно 15 минут на машине). Мы подскажем, как добраться на такси.</p></details>
@@ -159,7 +163,7 @@ HTML=f'''<!DOCTYPE html>
 <section class="sec" id="contacts"><div class="wrap split"><div class="split__txt"><h2>Контакты</h2>
 <p><b>Адрес</b><br>Карачаево-Черкесская Республика, Зеленчукский район, село Архыз, улица Хубиева, 3А</p>
 <p><b>Отдел бронирования</b><br><a href="tel:+79289228444" data-goal="phone_click">+7 928 922-84-44</a></p>
-<p class="msgs"><a class="btn btn--ghost" href="https://wa.me/79289228444" target="_blank" rel="noopener" data-goal="wa_click">WhatsApp</a> <a class="btn btn--ghost" href="https://t.me/9289228444" target="_blank" rel="noopener" data-goal="tg_click">Telegram</a> <a class="btn btn--ghost" href="mailto:89289228444@mail.ru" data-goal="mail_click">Email</a></p></div>
+<p class="msgs"><a class="btn btn--ghost" href="https://wa.me/79289228444" target="_blank" rel="noopener" data-goal="wa_click">WhatsApp</a> <a class="btn btn--ghost" href="https://t.me/+79289228444" target="_blank" rel="noopener" data-goal="tg_click">Telegram</a> <a class="btn btn--ghost" href="mailto:89289228444@mail.ru" data-goal="mail_click">Email</a></p></div>
 <div class="map"><iframe title="Карта: отель Кавказ, Архыз" loading="lazy" src="https://yandex.ru/map-widget/v1/?ll=41.1653976%2C43.3344784&z=15&pt=41.1653976%2C43.3344784%2Cpm2rdm"></iframe></div></div></section>
 
 <footer class="foot"><div class="wrap"><div class="foot__in"><span>© 2026 Отель «Кавказ», Архыз</span><span><a href="privacy.html">Политика обработки персональных данных</a> · <a href="https://arkhyz-kavkaz.ru/" target="_blank" rel="noopener">Официальный сайт отеля</a></span></div>
@@ -172,8 +176,8 @@ HTML=f'''<!DOCTYPE html>
 <div class="poem__text"><p>Хотя я судьбой на заре моих дней,<br>О южные горы, отторгнут от вас,<br>Чтоб вечно их помнить, там надо быть раз.<br>Как сладкую песню отчизны моей,<br><span class="verse__last">Люблю я Кавказ.</span></p><p>В младенческих летах я мать потерял.<br>Но мнилось, что в розовый вечера час<br>Та степь повторяла мне памятный глас.<br>За это люблю я вершины тех скал,<br><span class="verse__last">Люблю я Кавказ.</span></p><p>Я счастлив был с вами, ущелия гор;<br>Пять лет пронеслось: всё тоскую по вас.<br>Там видел я пару божественных глаз;<br>И сердце лепечет, воспомня тот взор:<br><span class="verse__last">Люблю я Кавказ!..</span></p></div>
 <p class="small">Текст по изданию: М. Ю. Лермонтов. Полное собрание сочинений, 1941 (по автографу).</p></dialog>
 <div class="lb" id="lb" hidden><button class="lb__x" aria-label="Закрыть">×</button><button class="lb__n lb__p" aria-label="Назад">‹</button><img id="lbImg" alt=""><button class="lb__n lb__f" aria-label="Вперёд">›</button><span id="lbCnt"></span></div>
-<script>window.SITE={json.dumps(dict(gal=gal,rooms={str(r['tl']):[r['imgs'][0],r['id']] for r in ROOMS},hotelLat=43.3344784,hotelLon=41.1653976),ensure_ascii=False)};</script>
-<script src="assets/config.js?v=23"></script><script src="assets/app.js?v=23"></script>
+<script>window.SITE={json.dumps(dict(gal=gal,stories=STORIES,rooms={str(r['tl']):[r['imgs'][0],r['id']] for r in ROOMS},hotelLat=43.3344784,hotelLon=41.1653976),ensure_ascii=False)};</script>
+<script src="assets/config.js?v=26"></script><script src="assets/app.js?v=26"></script>
 </body></html>'''
 open(f"{OUT}/index.html","w",encoding="utf-8").write(HTML)
 print(len(HTML))
