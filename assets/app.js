@@ -2,6 +2,10 @@
 const C=window.CONFIG,S=window.SITE,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* Страница всегда открывается сверху */
 try{history.scrollRestoration='manual'}catch(e){}
+/* Телефоны держат старую копию страницы: если вышла новая версия, обновляемся один раз */
+async function fresh(){try{const v=(await (await fetch('assets/version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
+ if(/^\d+$/.test(v)&&+v>S.v&&sessionStorage.getItem('upd')!==v){sessionStorage.setItem('upd',v);location.reload()}}catch(e){}}
+fresh();window.addEventListener('pageshow',e=>{if(e.persisted)fresh()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if(!location.hash)window.scrollTo(0,0);
 /* ---- Яндекс Метрика (только после согласия) ---- */
 const consent=()=>localStorage.getItem('cookie-consent');
@@ -57,45 +61,49 @@ let tx=0;lb.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:tr
  window.addEventListener('pointercancel',()=>{dn=0;hold(false)});v.addEventListener('click',e=>{if(e.target===v)close()});f.addEventListener('contextmenu',e=>e.preventDefault());
  document.addEventListener('keydown',e=>{if(v.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
  document.addEventListener('visibilitychange',()=>{if(!v.hidden)hold(document.hidden)})})();
-/* ---- единый календарь: заезд и выезд в одном окне ---- */
+/* ---- даты и гости: одни на всю страницу, выбрать можно в любом поле ---- */
 const MON=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const D=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fmt=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace('.','');
 const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),maxD=addD(today,540);
-const inp=$('#range'),cal=$('#cal'),ad=$('#adults'),back=document.createElement('div');back.className='cal-back';document.body.appendChild(back);
-document.body.appendChild(cal);
+const cal=$('#cal');let guests='2',cur=null,before=null;
 let st={a:null,b:null},view=new Date(today.getFullYear(),today.getMonth(),1);
-function nights(){return st.a&&st.b?Math.round((st.b-st.a)/864e5):0}
+const picked=()=>!!(st.a&&st.b);
+function nights(){return picked()?Math.round((st.b-st.a)/864e5):0}
 const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m===1?a:c};
+const nn=n=>n+' '+plural(n,'ночь','ночи','ночей'),gg=n=>n+' '+plural(+n,'гость','гостя','гостей');
+function fields(){const v=picked()?`${fmt(st.a)} — ${fmt(st.b)} · ${nn(nights())}`:'';$$('[data-range]').forEach(i=>i.value=v);$$('[data-adults]').forEach(s=>s.value=guests)}
 function monthHTML(first){const y=first.getFullYear(),m=first.getMonth(),dim=new Date(y,m+1,0).getDate(),off=(first.getDay()+6)%7;
  let h=`<div class="cal__m"><div class="cal__h"><span>${MON[m]} ${y}</span></div><div class="cal__g">`+['пн','вт','ср','чт','пт','сб','вс'].map(x=>`<div class="cal__w">${x}</div>`).join('')+'<div></div>'.repeat(off);
- for(let d=1;d<=dim;d++){const x=new Date(y,m,d),dis=x<today||x>maxD;let c='cal__d';const full=isFull(x),noIn=full&&(!st.a||st.b||x<=st.a);if(full)c+=' full';
-  if(st.a&&+x===+st.a)c+=' s';if(st.b&&+x===+st.b)c+=' e';if(st.a&&st.b&&x>st.a&&x<st.b)c+=' in';
+ for(let d=1;d<=dim;d++){const x=new Date(y,m,d),dis=x<today||x>maxD,full=isFull(x),noIn=full&&(!st.a||st.b||x<=st.a);let c='cal__d'+(full?' full':'');
+  if(st.a&&+x===+st.a)c+=' s';if(st.b&&+x===+st.b)c+=' e';if(picked()&&x>st.a&&x<st.b)c+=' in';
   h+=`<button type="button" class="${c}" data-d="${iso(x)}"${full?' title="Нет свободных номеров на эту ночь"':''}${dis||noIn?' disabled':''}>${d}</button>`}
  return h+'</div></div>'}
-function render(){const two=window.innerWidth>760,n2=new Date(view.getFullYear(),view.getMonth()+1,1);
- const prevDis=view<=new Date(today.getFullYear(),today.getMonth(),1);
- cal.innerHTML=`<div class="cal__h" style="justify-content:space-between"><button type="button" data-nav="-1" ${prevDis?'disabled':''} aria-label="Предыдущий месяц">‹</button><span style="font-weight:600;font-size:13px;color:var(--mut)">${!st.a?'Выберите дату заезда':!st.b?'Выберите дату выезда':'Выбрано'}</span><button type="button" data-nav="1" aria-label="Следующий месяц">›</button></div><div class="cal__months">${monthHTML(view)}${two?monthHTML(n2):''}</div><div class="cal__f"><span>${st.a&&st.b?fmt(st.a)+' — '+fmt(st.b)+' · '+nights()+' '+plural(nights(),'ночь','ночи','ночей'):'Зачёркнутые даты недоступны'}</span><span><button type="button" data-clear>Сбросить</button><button type="button" class="cal-x" data-close>Закрыть</button></span></div>`}
-/* календарь лежит поверх всей страницы: на телефоне — нижняя шторка, на компьютере — под полем дат */
-function place(){if(window.innerWidth<=620){cal.style.left=cal.style.top='';return}const r=inp.getBoundingClientRect();cal.style.left=Math.max(16,Math.min(r.left,document.documentElement.clientWidth-cal.offsetWidth-16))+'px';cal.style.top=r.bottom+window.scrollY+10+'px'}
-function openCal(){loadCal();render();cal.hidden=false;place();if(window.innerWidth>620){const d=cal.getBoundingClientRect().bottom+16-window.innerHeight;if(d>0)window.scrollBy({top:d,behavior:'smooth'})}inp.setAttribute('aria-expanded','true');back.classList.add('on')}
-function closeCal(){cal.hidden=true;inp.setAttribute('aria-expanded','false');back.classList.remove('on')}
-inp.addEventListener('click',()=>cal.hidden?openCal():closeCal());
-back.addEventListener('click',closeCal);
-document.addEventListener('click',e=>{if(!cal.hidden&&e.target.isConnected&&!e.target.closest('.range'))closeCal()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cal.hidden)closeCal()});
+function render(){const two=window.innerWidth>760,n2=new Date(view.getFullYear(),view.getMonth()+1,1),first=view<=new Date(today.getFullYear(),today.getMonth(),1);
+ cal.innerHTML=`<div class="cal__h"><button type="button" data-nav="-1" ${first?'disabled':''} aria-label="Предыдущий месяц">‹</button><span class="cal__t">${!st.a?'Выберите дату заезда':!st.b?'Теперь дату выезда':'Можно выбрать другие даты'}</span><button type="button" data-nav="1" aria-label="Следующий месяц">›</button></div><div class="cal__months">${monthHTML(view)}${two?monthHTML(n2):''}</div><div class="cal__f"><span>${picked()?fmt(st.a)+' — '+fmt(st.b)+' · '+nn(nights()):'Зачёркнутые даты недоступны'}</span><span class="cal__a"><button type="button" data-clear>Сбросить</button><button type="button" data-close>Закрыть</button></span></div>`}
+/* календарь лежит поверх страницы под тем полем, где нажали */
+function place(){if(!cur)return;const r=cur.getBoundingClientRect(),w=document.documentElement.clientWidth,m=w<=620?10:16;
+ cal.style.width=w<=620?w-2*m+'px':'';cal.style.left=Math.max(m,Math.min(r.left,w-cal.offsetWidth-m))+'px';cal.style.top=r.bottom+window.scrollY+8+'px'}
+function openCal(i){cur=i||cur||$('#range');before=picked()?{...st}:null;if(st.a)view=new Date(st.a.getFullYear(),st.a.getMonth(),1);loadCal();render();cal.hidden=false;place();
+ $$('[data-range]').forEach(x=>x.classList.toggle('on',x===cur));
+ const bar=$('.mbar'),low=window.innerHeight-(bar?bar.offsetHeight:0)-12,d=Math.min(cal.getBoundingClientRect().bottom-low,cur.getBoundingClientRect().top-96);if(d>0)window.scrollBy({top:d,behavior:'smooth'})}
+function closeCal(){if(cal.hidden)return;cal.hidden=true;$$('[data-range]').forEach(x=>x.classList.remove('on'));if(!picked()&&before)st=before;fields()}
+document.addEventListener('click',e=>{const i=e.target.closest('[data-range]');if(i){if(cal.hidden||cur!==i){closeCal();openCal(i)}else closeCal();return}
+ if(!cal.hidden&&e.target.isConnected&&!e.target.closest('.cal'))closeCal()});
+document.addEventListener('keydown',e=>{const i=e.target.closest&&e.target.closest('[data-range]');if(i&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openCal(i)}if(e.key==='Escape')closeCal()});
 cal.addEventListener('click',e=>{e.stopPropagation();const t=e.target;
  if(t.dataset.nav){view=new Date(view.getFullYear(),view.getMonth()+ +t.dataset.nav,1);render();loadCal();return}
- if('clear' in t.dataset){st={a:null,b:null};inp.value='';render();hideWeather();pTok++;stayPrices=null;roomPrices();PR.innerHTML=prEmpty;return}
+ if('clear' in t.dataset){st={a:null,b:null};before=null;fields();render();changed();return}
  if('close' in t.dataset){closeCal();return}
- const ds=t.dataset.d;if(!ds)return;const d=D(ds);
+ if(!t.dataset.d)return;const d=D(t.dataset.d);
  if(!st.a||st.b||d<=st.a){st={a:d,b:null};render()}
- else{st.b=d;inp.value=fmt(st.a)+' — '+fmt(st.b)+' · '+nights()+' '+plural(nights(),'ночь','ночи','ночей');render();setTimeout(closeCal,180);goal('dates_selected');weather();hint();prices()}});
+ else{st.b=d;before=null;fields();render();setTimeout(closeCal,180);goal('dates_selected');changed()}});
 window.addEventListener('resize',()=>{if(!cal.hidden){render();place()}});
-/* прокрутить к форме и открыть календарь, когда страница остановится */
-function gotoCal(){$('#search').scrollIntoView({behavior:'smooth',block:'center'});let y=-1,n=0;const t=setInterval(()=>{n++;if((n>2&&window.scrollY===y)||n>25){clearInterval(t);openCal()}y=window.scrollY},120)}
+document.addEventListener('change',e=>{if(!e.target.matches('[data-adults]'))return;guests=e.target.value;fields();if(picked())changed()});
+/* даты или гости изменились: обновляем погоду, цены и ссылки сразу везде */
+function changed(){fb();if(!picked()){hideWeather();pTok++;offers=null;showPrices();return}weather();prices()}
 /* ---- живой календарь TravelLine: цена и наличие каждой категории по дням ---- */
 const TLCAL='https://ru-ibe.tlintegration.ru/ApiWebDistribution/AvailabilityCalendar/room_type_availability_2',TTL=5*6e4;
 const calData={},calSeen={},calBusy={};
@@ -114,7 +122,7 @@ function isFull(d){const x=calData[iso(d)];return !!x&&!Object.keys(x).length}
 /* ---- погода: MET Norway (прогноз до ~9 дней) + климатическая норма (NASA POWER) ---- */
 const EM=s=>{s=s.replace(/_(day|night|polartwilight)$/,'');if(/thunder/.test(s))return['⛈','гроза'];if(/snow/.test(s))return['❄️','снег'];if(/sleet/.test(s))return['🌨','мокрый снег'];if(/rain/.test(s))return[/heavy/.test(s)?'🌧':'🌦','дождь'];if(/fog/.test(s))return['🌫','туман'];if(s==='clearsky')return['☀️','ясно'];if(s==='fair')return['🌤','малооблачно'];if(s==='partlycloudy')return['⛅','переменная облачность'];if(s==='cloudy')return['☁️','пасмурно'];return['·','']};
 const sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(Math.round(n))+'°';
-const W=$('#weather'); let wTok=0,climate=null,met=null;
+const W={set hidden(v){$$('[data-weather]').forEach(e=>e.hidden=v)},set innerHTML(h){$$('[data-weather]').forEach(e=>e.innerHTML=h)}}; let wTok=0,climate=null,met=null;
 function hideWeather(){W.hidden=true;W.innerHTML='';wTok++}
 const YLINK=`https://yandex.ru/pogoda/?lat=${S.hotelLat}&lon=${S.hotelLon}`;
 async function getMet(){ if(met)return met;
@@ -140,90 +148,48 @@ async function weather(){ if(!st.a||!st.b)return; const tok=++wTok;
   W.innerHTML=`<h4>Погода в Архызе: ${fmt(a)} — ${fmt(st.b)}</h4><div class="days">${rows.map(x=>`<div class="d"><b>${fmt(D(x.t))}</b><i title="${x.e[1]}">${x.e[0]}</i><span>${x.est?'≈ ':''}${sg(x.hi)} / ${sg(x.lo)}</span>${x.sn>0.4?`<span><br>снег ${Math.round(x.sn)} см</span>`:''}</div>`).join('')}</div><p>${note}</p><div class="src"><b>Источник</b> Норвежский метеоинститут MET Norway, NASA POWER · <a href="${YLINK}" target="_blank" rel="noopener">Смотреть в Яндекс Погоде</a></div>`;
   goal('weather_shown');
  }catch(e){ if(tok===wTok) W.innerHTML=`<h4>Погода в Архызе</h4><div class="src"><b>Яндекс Погода</b> <a href="${YLINK}" target="_blank" rel="noopener">Открыть прогноз на сайте Яндекс Погоды</a></div>`; } }
-/* ---- TravelLine: грузим при подходе к блоку, без автопрокрутки ---- */
-
-/* ---- цены и наличие из API TravelLine (тот же источник, что у виджета отеля) ---- */
+/* ---- цены и наличие TravelLine: показываем прямо в карточках категорий ---- */
 const TLAPI='https://ru-ibe.tlintegration.ru/ApiWebDistribution/BookingForm/';
 const money=n=>Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g,' ')+' ₽';
-let hotelInfo=null,pTok=0,stayPrices=null,wantRoom='';
-async function getInfo(){ if(hotelInfo)return hotelInfo;
- const u=new URL(TLAPI+'hotel_info');u.searchParams.set('hotels[0].code',C.tlProvider);u.searchParams.set('language','ru-RU');
- const j=await tl(u);const h=j.hotels[0];hotelInfo={rooms:{},plans:{}};
- h.room_types.forEach(r=>hotelInfo.rooms[r.code]=r);(h.rate_plans||[]).forEach(r=>hotelInfo.plans[r.code]=r);return hotelInfo }
-function bookUrl(room,plan){const p=new URLSearchParams();if(st.a&&st.b){p.set('date',iso(st.a));p.set('nights',nights())}p.set('adults',ad.value);if(room)p.set('room-type',room);if(plan)p.set('special-offer',plan);return C.bookingFallback+'?'+p}
-const PR=$('#prices'),prEmpty=PR.innerHTML;
-function prMsg(h){PR.innerHTML=`<div class="pr-msg">${h}</div>`}
-async function prices(quiet){ if(!st.a||!st.b)return; const tok=++pTok;
- if(!quiet){stayPrices=null;roomPrices()}
- if(!quiet)PR.innerHTML='<div class="pr-load"></div><div class="pr-load"></div>';
- try{ const info=await getInfo();
-  const u=new URL(TLAPI+'hotel_availability');const q=u.searchParams;
-  q.set('criterions[0].hotels[0].code',C.tlProvider);q.set('criterions[0].dates',iso(st.a)+';'+iso(st.b));q.set('criterions[0].adults',ad.value);q.set('criterions[0].min_room_type_availability','1');
-  q.set('include_rates','true');q.set('language','ru-RU');q.set('currency','RUB');
-  const r=await tl(u); if(tok!==pTok)return;
-  const stays=r.room_stays||[];if(!r.room_stays)throw 0;stayPrices={};stays.forEach(s=>{const c=s.room_types[0].code,v=s.total.price_after_tax;stayPrices[c]=Math.min(stayPrices[c]||Infinity,v)});roomPrices();
-  const closed=[];for(let d=new Date(st.a);d<st.b;d=addD(d,1))if(isFull(d))closed.push(fmt(d));
-  if(!stays.length){ const e=(r.errors||[])[0];
-   prMsg(e&&/date/i.test(e.message||'')?'Эти даты недоступны для бронирования онлайн. Выберите другие или <a href="tel:+79289228444">позвоните нам</a>.':`На ${fmt(st.a)} — ${fmt(st.b)} (${nights()} ${plural(nights(),'ночь','ночи','ночей')}) нет свободных номеров для ${ad.value} гост${ad.value==='1'?'я':'ей'}. ${closed.length?'Заняты или закрыты ночи: '+closed.join(', ')+'. ':''}Попробуйте другие даты или <a href="tel:+79289228444">позвоните нам</a>: подскажем варианты.`);
-   goal('prices_none');return }
-  const by={};stays.forEach(s=>{const code=s.room_types[0].code;(by[code]=by[code]||{code,left:s.room_types[0].limited_inventory_count,offers:[]});
-   const rp=s.rate_plans[0]||{},cg=rp.cancel_penalty_group||{};
-   by[code].offers.push({plan:rp.code,extra:s.room_types[0].placements.filter(p=>/^extra/.test(p.kind)).reduce((n,p)=>n+p.price_after_tax,0),price:s.total.price_after_tax,free:!!cg.free_cancellation,deadline:cg.free_cancellation_deadline_date,desc:cg.description||''})});
-  const list=Object.values(by).map(x=>{x.offers.sort((a,b)=>a.price-b.price);x.min=x.offers[0].price;return x}).sort((a,b)=>a.min-b.min);
-  const N=nights(),dm=s=>{const d=new Date(s.replace(' ','T'));d.setHours(d.getHours()+3);return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})};
-  PR.innerHTML=`<div class="pr-head"><span>Свободно на <b>${fmt(st.a)} — ${fmt(st.b)}</b> · ${N} ${plural(N,'ночь','ночи','ночей')} · ${ad.value} гост${ad.value==='1'?'ь':'я'}</span><span>Заезд с 14:00, выезд до 12:00. Завтрак и бассейн входят в стоимость.</span></div>`+
-  list.map(x=>{const rm=info.rooms[x.code]||{},site=S.rooms[x.code]||[],img=site[0],area=rm.size&&rm.size.value;
-   return `<article class="pr" id="pr-${x.code}"><div>${img?`<img src="assets/img/${img}.webp" alt="${(rm.name||'').replace(/"/g,'')}" loading="lazy" data-lb="${site[1]}" data-i="0">`:''}</div><div class="pr__b"><h3>${rm.name||'Номер'}</h3><p class="pr__m">${area&&x.code!=='377006'?area+' м² · ':''}до 3 мест${x.left&&x.left<=3?`<span class="pr__left">Осталось: ${x.left}</span>`:''}</p>`+
-   x.offers.map(o=>{const pl=info.plans[o.plan]||{};return `<div class="of"><div class="of__t"><b>${pl.name||'Тариф'}</b><span class="${o.free?'of__ok':''}">${o.free&&o.deadline?'Бесплатная отмена до '+dm(o.deadline):(o.desc||'').slice(0,110)}</span></div><div class="of__p"><b>${money(o.price)}</b><span>за ${N} ${plural(N,'ночь','ночи','ночей')} · ${money(o.price/N)} за ночь${o.extra?'<br>включая доп. место '+money(o.extra):''}</span></div><a class="btn btn--sm" href="${bookUrl(x.code,o.plan)}" target="_blank" rel="noopener" data-goal="book_offer">Забронировать</a></div>`}).join('')+`</div></article>`}).join('');
-  goal('prices_shown',{rooms:list.length});
-  if(wantRoom){const el=$('#pr-'+wantRoom);if(el){el.classList.add('pr--hl');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),150)}wantRoom=''}
- }catch(e){ if(tok===pTok&&!quiet) prMsg(`Не удалось загрузить цены. <a href="${bookUrl()}" target="_blank" rel="noopener">Посмотреть цены на сайте отеля</a> или <a href="tel:+79289228444">позвоните нам</a>.`) } }
-/* ---- цена на карточках категорий ---- */
-function roomPrices(){const N=nights();$$('[data-price]').forEach(el=>{const id=el.dataset.price,btn=el.parentNode.querySelector('[data-book]');
- if(st.a&&st.b){if(!stayPrices){el.innerHTML='Проверяем наличие…';return}
-  const v=stayPrices[id];el.innerHTML=v?`<b>${money(v)}</b>за ${N} ${plural(N,'ночь','ночи','ночей')}, ${fmt(st.a)} — ${fmt(st.b)}`:`На ${fmt(st.a)} — ${fmt(st.b)}<br>мест нет`;btn.textContent=v?'Забронировать':'Другие даты';btn.dataset.none=v?'':'1';return}
- btn.textContent='Выбрать даты';btn.dataset.none='';let min=Infinity,first='';
- for(let i=0;i<30;i++){const d=iso(addD(today,i)),x=calData[d]&&calData[d][id];if(x){min=Math.min(min,x);first=first||d}}
- el.innerHTML=first?`<b>от ${money(min)}</b>за ночь, ${first===iso(today)?'есть места на сегодня':'свободно с '+fmt(D(first))}`:''})}
-let lastSync=0,resync=0;
-async function syncPrices(){lastSync=Date.now();Object.keys(calSeen).forEach(k=>delete calSeen[k]);const m=new Date(today.getFullYear(),today.getMonth(),1);
- await Promise.all([loadCal(m),st.a&&st.b?prices(true):0]);roomPrices();
- if(calSeen[iso(m)])document.documentElement.dataset.prices=Date.now();
- else{clearTimeout(resync);resync=setTimeout(syncPrices,20000)}}
+let plans=null,pTok=0,offers=null,state='idle';const STAT=$('#status');
+const CALL='<a href="tel:+79289228444" data-goal="phone_click">позвоните нам</a>';
+async function getPlans(){if(plans)return plans;const u=new URL(TLAPI+'hotel_info');u.searchParams.set('hotels[0].code',C.tlProvider);u.searchParams.set('language','ru-RU');
+ const h=(await tl(u)).hotels[0],p={};(h.rate_plans||[]).forEach(r=>p[r.code]=r.name);return plans=p}
+function bookUrl(room,plan){const p=new URLSearchParams();if(picked()){p.set('date',iso(st.a));p.set('nights',nights())}p.set('adults',guests);if(room)p.set('room-type',room);if(plan)p.set('special-offer',plan);return C.bookingFallback+'?'+p}
+function fb(){$$('.js-bookfb').forEach(a=>a.href=bookUrl())}
+async function prices(quiet){if(!picked())return;const tok=++pTok;if(!quiet){offers=null;state='load';showPrices()}
+ try{const u=new URL(TLAPI+'hotel_availability'),q=u.searchParams;
+  q.set('criterions[0].hotels[0].code',C.tlProvider);q.set('criterions[0].dates',iso(st.a)+';'+iso(st.b));q.set('criterions[0].adults',guests);q.set('criterions[0].min_room_type_availability','1');q.set('include_rates','true');q.set('language','ru-RU');q.set('currency','RUB');
+  const [r]=await Promise.all([tl(u),getPlans().catch(()=>{})]);if(tok!==pTok)return;if(!r.room_stays)throw 0;
+  const o={};r.room_stays.forEach(s=>{const t=s.room_types[0],rp=s.rate_plans[0]||{},cg=rp.cancel_penalty_group||{},x=o[t.code]=o[t.code]||{left:t.limited_inventory_count,list:[]};
+   x.list.push({plan:rp.code,price:s.total.price_after_tax,extra:t.placements.filter(p=>/^extra/.test(p.kind)).reduce((n,p)=>n+p.price_after_tax,0),until:cg.free_cancellation&&cg.free_cancellation_deadline_date,desc:cg.description||''})});
+  Object.values(o).forEach(x=>x.list.sort((a,b)=>a.price-b.price));offers=o;state='ok';showPrices();goal(Object.keys(o).length?'prices_shown':'prices_none')
+ }catch(e){if(tok===pTok&&!quiet){state='err';showPrices()}}}
+const msk=s=>{const d=new Date(s.replace(' ','T'));return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',timeZone:'Europe/Moscow'})};
+function showPrices(){const N=nights(),P=picked(),dates=P?`${fmt(st.a)} — ${fmt(st.b)}`:'';
+ $$('[data-price]').forEach(el=>{const id=el.dataset.price,box=$(`[data-offers="${id}"]`),card=el.closest('.room');card.classList.remove('room--no');
+  if(!P){let min=Infinity,first='';for(let i=0;i<30;i++){const d=iso(addD(today,i)),x=calData[d]&&calData[d][id];if(x){min=Math.min(min,x);first=first||d}}
+   el.innerHTML=first?`<b>от ${money(min)}</b>за ночь, ${first===iso(today)?'есть места на сегодня':'свободно с '+fmt(D(first))}`:'';box.innerHTML='';return}
+  if(state==='err'){el.innerHTML='';box.innerHTML=`<p class="of__m">Не удалось загрузить цены. <a href="${bookUrl(id)}" target="_blank" rel="noopener">Посмотреть на сайте отеля</a> или ${CALL}.</p>`;return}
+  if(!offers){el.innerHTML='Проверяем наличие…';box.innerHTML='';return}
+  const x=offers[id];if(!x){card.classList.add('room--no');el.innerHTML='<b class="no">Мест нет</b>';box.innerHTML=`<p class="of__m">На ${dates} эта категория занята. Нажмите на даты, чтобы выбрать другие.</p>`;return}
+  el.innerHTML=`<b>${x.list.length>1?'от ':''}${money(x.list[0].price)}</b>за ${nn(N)}, ${gg(guests)}${x.left&&x.left<=3?` · <em>осталось ${x.left}</em>`:''}`;
+  box.innerHTML=x.list.map(o=>`<div class="of"><div class="of__t"><b>${(plans||{})[o.plan]||'Тариф'}</b><span class="${o.until?'of__ok':''}">${o.until?'Бесплатная отмена до '+msk(o.until):o.desc.slice(0,110)}</span></div><div class="of__p"><b>${money(o.price)}</b><span>${money(o.price/N)} за ночь${o.extra?'<br>включая доп. место '+money(o.extra):''}</span></div><a class="btn btn--sm" href="${bookUrl(id,o.plan)}" target="_blank" rel="noopener" data-goal="book_offer">Забронировать</a></div>`).join('')});
+ if(!P){STAT.innerHTML='Выберите даты, и в каждой категории появятся точная цена и кнопка бронирования.';return}
+ if(state==='err'){STAT.innerHTML=`Не удалось загрузить цены. Попробуйте ещё раз чуть позже или ${CALL}.`;return}
+ if(!offers){STAT.textContent='Проверяем наличие и цены…';return}
+ const ids=$$('[data-price]').map(e=>e.dataset.price).filter(i=>offers[i]);
+ if(ids.length){const min=Math.min(...ids.map(i=>offers[i].list[0].price));STAT.innerHTML=`Свободно <b>${ids.length}</b> из ${$$('[data-price]').length} категорий, от <b>${money(min)}</b> за ${nn(N)}`}
+ else{const closed=[];for(let d=new Date(st.a);d<st.b;d=addD(d,1))if(isFull(d))closed.push(fmt(d));STAT.innerHTML=`На ${dates} свободных номеров нет.${closed.length?' Недоступны ночи: '+closed.join(', ')+'.':''} Выберите другие даты или ${CALL}: подскажем варианты.`}}
+let resync=0,lastSync=0;
+async function syncPrices(){clearTimeout(resync);lastSync=Date.now();Object.keys(calSeen).forEach(k=>delete calSeen[k]);const m=new Date(today.getFullYear(),today.getMonth(),1);
+ await Promise.all([loadCal(m),prices(state!=='err')]);if(cal.hidden)showPrices();
+ if(calSeen[iso(m)])document.documentElement.dataset.prices=Date.now();else resync=setTimeout(syncPrices,20000)}
 setInterval(()=>{if(!document.hidden)syncPrices()},TTL);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSync>TTL)syncPrices()});
-let tlLoaded=false,tlRoom='';
-let embKey='';
-function tlKey(){const o=tlOpts();return [o.date||'',o.nights||'',o.roomType||'',ad.value].join('|')}
-function tlOpts(){const o={};if(st.a&&st.b){o.date=iso(st.a);o.nights=nights()}if(tlRoom)o.roomType=tlRoom;return o}
-function loadTL(){ if(!C.useTLWidget||tlLoaded||/notl/.test(location.search))return; tlLoaded=true;embKey=tlKey();
- (function(w){const q=[['setContext',C.tlContext,'ru'],['embed','booking-form',{provider:C.tlProvider,container:'tl-booking-form',adults:ad.value||'2',language:'ru',currency:'RUB',accommodationMode:'auto',autoScroll:'none',source:'landing',defaultCitizenship:'RUS',...tlOpts(),onBookingSuccess:()=>goal('booking_success')}]];
-  const h=['ru-ibe.tlintegration.ru','ibe.tlintegration.ru','ibe.tlintegration.com'];const t=w.travelline=w.travelline||{},ti=t.integration=t.integration||{};ti.__cq=ti.__cq?ti.__cq.concat(q):q;
-  if(!ti.__loader){ti.__loader=true;const d=w.document,c=d.head;(function l(h){if(!h.length)return;const s=d.createElement('script');s.async=true;s.src='https://'+h[0]+'/integration/loader.js';s.onerror=()=>{c.removeChild(s);l(h.slice(1))};c.appendChild(s)})(h)}})(window);
- // виджет иногда сам прокручивает страницу к себе: возвращаем позицию, пока пользователь сам не двигал страницу
- let touched=false,y0=window.scrollY;['wheel','touchstart','keydown','mousedown'].forEach(ev=>window.addEventListener(ev,()=>touched=true,{once:true,passive:true}));
- const guard=setInterval(()=>{if(!touched&&Math.abs(window.scrollY-y0)>300&&!location.hash&&!sessionStorage.getItem('tl-go')){window.scrollTo(0,y0)}},150);setTimeout(()=>clearInterval(guard),12000);}
-
-/* Если форма уже загружена с другими параметрами — безопасно пересоздаём её перезагрузкой страницы с параметрами в адресе */
-function syncTL(force){ if(!C.useTLWidget)return; if(!tlLoaded){loadTL();return}
- if(tlKey()===embKey&&!force)return;
- const p=new URLSearchParams(),o=tlOpts();if(o.date){p.set('date',o.date);p.set('nights',o.nights)}p.set('adults',ad.value);if(tlRoom)p.set('room-type',tlRoom);
- location.href=location.pathname+'?'+p+'#booking'}
-(function restore(){const q=new URLSearchParams(location.search),d=q.get('date'),n=+q.get('nights');
- if(q.get('adults')&&['1','2','3'].includes(q.get('adults')))ad.value=q.get('adults');
- if(q.get('room-type'))tlRoom=q.get('room-type');
- if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&n>0){st={a:D(d),b:addD(D(d),n)};view=new Date(st.a.getFullYear(),st.a.getMonth(),1);inp.value=fmt(st.a)+' — '+fmt(st.b)+' · '+nights()+' '+plural(nights(),'ночь','ночи','ночей');weather();hint();prices()}})();
-new IntersectionObserver((en,ob)=>{if(en.some(x=>x.isIntersecting)){loadTL();ob.disconnect()}},{rootMargin:'700px 0px'}).observe($('#booking'));
-function fb(){const p=new URLSearchParams();if(st.a&&st.b){p.set('date',iso(st.a));p.set('nights',nights())}p.set('adults',ad.value);if(tlRoom)p.set('room-type',tlRoom);const u=C.bookingFallback+'?'+p;$$('.js-bookfb').forEach(a=>a.href=u)}
-function hint(){const h=$('#bkHint');h.hidden=true;fb()}
-function goBook(){sessionStorage.setItem('tl-go','1');syncTL(false);$('#booking').scrollIntoView({behavior:'smooth'});setTimeout(()=>sessionStorage.removeItem('tl-go'),4000)}
-ad.addEventListener('change',()=>{hint();prices()});
-document.addEventListener('click',e=>{if(e.target.closest('[data-allrooms]')){e.preventDefault();tlRoom='';hint();syncTL(true)}});
-$('#search').addEventListener('submit',e=>{e.preventDefault();if(!st.a||!st.b){openCal();return}goal('search_dates',{adults:ad.value});hint();goBook()});
-document.addEventListener('click',e=>{const a=e.target.closest('a[href="#booking"]');if(!a)return;
- if(a.dataset.book){tlRoom=a.dataset.book;wantRoom=a.dataset.book;
-  if(!(st.a&&st.b)||a.dataset.none){e.preventDefault();gotoCal();return}
-  const el=$('#pr-'+wantRoom);if(el){el.classList.add('pr--hl');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),400);wantRoom=''}}});
-document.addEventListener('click',e=>{if(e.target.closest('[data-opencal]')){gotoCal()}});
-syncPrices();
+$('#search').addEventListener('submit',e=>{e.preventDefault();if(!picked()){openCal($('#range'));return}goal('search_dates',{adults:guests});$('#booking').scrollIntoView({behavior:'smooth'})});
+/* ссылка вида ?date=2027-01-14&nights=3&adults=2 открывает сайт сразу с датами */
+{const q=new URLSearchParams(location.search),d=q.get('date'),n=+q.get('nights');if(['1','2','3'].includes(q.get('adults')))guests=q.get('adults');
+ if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&n>0&&n<60&&D(d)>=today)st={a:D(d),b:addD(D(d),n)}}
+fields();fb();if(picked())weather();showPrices();syncPrices();
 })();
